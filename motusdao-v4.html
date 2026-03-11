@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MotusDAO — Command Center v4</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#060810;--s1:#0c0e18;--s2:#111420;--s3:#161a28;
+  --border:#1c2136;--border2:#232840;
+  --g:#00f5a0;--g2:#00c27e;--b:#4d9fff;--b2:#1a6ee0;
+  --r:#ff3d5c;--y:#ffc038;--p:#c084fc;--o:#ff8c42;--teal:#00d4ff;
+  --text:#e4e9f8;--sub:#6b778f;--dim:#303650;
+  --mono:'IBM Plex Mono',monospace;--sans:'Outfit',sans-serif;--rad:10px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background-image:radial-gradient(rgba(255,255,255,0.022) 1px,transparent 1px);background-size:32px 32px;pointer-events:none;z-index:0;}
+body::after{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,0,0,0.018) 3px,rgba(0,0,0,0.018) 4px);pointer-events:none;z-index:0;}
+
+/* ── HEADER ── */
+header{position:sticky;top:0;z-index:300;height:58px;background:rgba(6,8,16,0.97);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 20px;}
+.logo{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:5px;color:var(--g);text-transform:uppercase;margin-right:28px;flex-shrink:0;}
+.logo-icon{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--g);box-shadow:0 0 14px rgba(0,245,160,0.35),inset 0 0 8px rgba(0,245,160,0.12);display:flex;align-items:center;justify-content:center;}
+.logo-dot{width:9px;height:9px;border-radius:50%;background:var(--g);animation:breathe 2.5s ease-in-out infinite;}
+@keyframes breathe{0%,100%{opacity:1;transform:scale(1);}50%{opacity:0.3;transform:scale(0.5);}}
+.nav-wrap{flex:1;overflow-x:auto;display:flex;gap:1px;}
+.nav-wrap::-webkit-scrollbar{display:none;}
+.tab{padding:7px 14px;border-radius:6px;font-family:var(--mono);font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--sub);cursor:pointer;border:none;background:none;transition:all 0.15s;white-space:nowrap;position:relative;}
+.tab:hover{color:var(--text);background:var(--s2);}
+.tab.on{color:var(--g);background:rgba(0,245,160,0.07);}
+.tab.on::after{content:'';position:absolute;bottom:0;left:15%;right:15%;height:2px;background:var(--g);border-radius:2px;}
+.tab .rdot{position:absolute;top:5px;right:7px;width:5px;height:5px;border-radius:50%;background:var(--r);}
+.hd-meta{display:flex;align-items:center;gap:16px;margin-left:14px;flex-shrink:0;}
+.live{display:flex;align-items:center;gap:5px;font-family:var(--mono);font-size:9px;letter-spacing:2px;color:var(--g);}
+.live-dot{width:5px;height:5px;border-radius:50%;background:var(--g);box-shadow:0 0 6px var(--g);animation:breathe 1.5s ease-in-out infinite;}
+.hd-time{font-family:var(--mono);font-size:9px;color:var(--dim);}
+.hd-fase{font-family:var(--mono);font-size:9px;color:var(--dim);padding:3px 8px;border:1px solid var(--border);border-radius:4px;}
+
+/* ── MAIN ── */
+main{position:relative;z-index:1;padding:20px;max-width:1920px;margin:0 auto;}
+.sec{display:none;}
+.sec.on{display:block;animation:up 0.2s ease;}
+@keyframes up{from{opacity:0;transform:translateY(5px);}to{opacity:1;transform:translateY(0);}}
+.slbl{font-family:var(--mono);font-size:9px;letter-spacing:4px;color:var(--dim);text-transform:uppercase;margin-bottom:18px;display:flex;align-items:center;gap:14px;}
+.slbl em{color:var(--g);font-style:normal;}
+.slbl::after{content:'';flex:1;height:1px;background:var(--border);}
+
+/* ── KPI ── */
+.kgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:10px;margin-bottom:18px;}
+.k{background:var(--s1);border:1px solid var(--border);border-radius:var(--rad);padding:15px 16px;position:relative;overflow:hidden;transition:border-color 0.2s,transform 0.15s,box-shadow 0.2s;cursor:default;}
+.k:hover{transform:translateY(-2px);border-color:var(--border2);box-shadow:0 8px 24px rgba(0,0,0,0.28);}
+.k::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--kc,var(--g));}
+.k.g{--kc:var(--g)}.k.b{--kc:var(--b)}.k.r{--kc:var(--r)}.k.y{--kc:var(--y)}.k.p{--kc:var(--p)}.k.o{--kc:var(--o)}.k.t{--kc:var(--teal)}
+.klbl{font-family:var(--mono);font-size:8.5px;letter-spacing:2px;color:var(--sub);text-transform:uppercase;margin-bottom:7px;}
+.kval{font-family:var(--mono);font-size:28px;font-weight:700;line-height:1;color:var(--kc,var(--g));margin-bottom:3px;}
+.ksub{font-family:var(--mono);font-size:9px;color:var(--dim);}
+.ktag{position:absolute;top:12px;right:12px;font-family:var(--mono);font-size:8px;padding:2px 6px;border-radius:3px;background:rgba(0,245,160,0.08);color:var(--g);}
+.ktag.w{background:rgba(255,192,56,0.1);color:var(--y);}
+.ktag.d{background:rgba(255,61,92,0.1);color:var(--r);}
+
+/* ── LAYOUTS ── */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:14px;}
+.g21{display:grid;grid-template-columns:2fr 1fr;gap:14px;margin-bottom:14px;}
+.g12{display:grid;grid-template-columns:1fr 2fr;gap:14px;margin-bottom:14px;}
+.g31{display:grid;grid-template-columns:3fr 1fr;gap:14px;margin-bottom:14px;}
+.g13{display:grid;grid-template-columns:1fr 3fr;gap:14px;margin-bottom:14px;}
+
+/* ── PANEL ── */
+.panel{background:var(--s1);border:1px solid var(--border);border-radius:var(--rad);overflow:hidden;}
+.ph{padding:12px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.pt{font-family:var(--mono);font-size:9px;letter-spacing:2px;color:var(--sub);text-transform:uppercase;}
+.pb{padding:16px;}
+
+/* ── TABLE ── */
+.tbl{width:100%;border-collapse:collapse;}
+.tbl th{font-family:var(--mono);font-size:8.5px;letter-spacing:2px;color:var(--dim);text-transform:uppercase;padding:8px 12px;text-align:left;border-bottom:1px solid var(--border);}
+.tbl td{padding:10px 12px;font-size:12px;border-bottom:1px solid rgba(28,33,54,0.6);transition:background 0.1s;}
+.tbl tr:hover td{background:var(--s2);}
+.tbl tr:last-child td{border-bottom:none;}
+
+/* ── BADGE ── */
+.b{display:inline-flex;align-items:center;gap:4px;font-family:var(--mono);font-size:8px;padding:2px 7px;border-radius:3px;letter-spacing:1px;text-transform:uppercase;white-space:nowrap;}
+.b.ok{background:rgba(0,245,160,0.08);color:var(--g);}
+.b.w{background:rgba(255,192,56,0.1);color:var(--y);}
+.b.d{background:rgba(255,61,92,0.1);color:var(--r);}
+.b.i{background:rgba(77,159,255,0.1);color:var(--b);}
+.b.p{background:rgba(192,132,252,0.1);color:var(--p);}
+.b.o{background:rgba(255,140,66,0.1);color:var(--o);}
+.b.t{background:rgba(0,212,255,0.08);color:var(--teal);}
+.b.off{background:rgba(48,54,80,0.3);color:var(--dim);}
+.bd{width:4px;height:4px;border-radius:50%;background:currentColor;}
+
+/* ── MINI BAR ── */
+.mb-w{width:68px;height:3px;background:var(--s3);border-radius:2px;display:inline-block;vertical-align:middle;}
+.mb{height:100%;border-radius:2px;background:var(--g);}
+
+/* ── ALERT ── */
+.al{padding:11px 14px;border-radius:7px;margin-bottom:9px;display:flex;align-items:flex-start;gap:10px;font-size:12px;line-height:1.5;}
+.al:last-child{margin-bottom:0;}
+.al.ok{background:rgba(0,245,160,0.04);border:1px solid rgba(0,245,160,0.14);color:var(--g);}
+.al.w{background:rgba(255,192,56,0.04);border:1px solid rgba(255,192,56,0.16);color:var(--y);}
+.al.d{background:rgba(255,61,92,0.04);border:1px solid rgba(255,61,92,0.16);color:var(--r);}
+.al.i{background:rgba(77,159,255,0.04);border:1px solid rgba(77,159,255,0.14);color:var(--b);}
+.al.p{background:rgba(192,132,252,0.04);border:1px solid rgba(192,132,252,0.14);color:var(--p);}
+.al-ic{font-size:13px;flex-shrink:0;margin-top:1px;}
+
+/* ── CHECKLIST ── */
+.ci{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border);font-size:12px;}
+.ci:last-child{border-bottom:none;}
+.cb{width:17px;height:17px;border-radius:4px;border:1.5px solid var(--dim);display:flex;align-items:center;justify-content:center;flex-shrink:0;cursor:pointer;transition:all 0.15s;font-size:9px;}
+.cb.done{background:var(--g);border-color:var(--g);color:var(--bg);}
+.cd{font-family:var(--mono);font-size:8px;color:var(--dim);width:38px;flex-shrink:0;}
+.cl{flex:1;}
+.cl.done{text-decoration:line-through;color:var(--dim);}
+
+/* ── MISC ── */
+.dv{height:1px;background:var(--border);margin:14px 0;}
+.nm{font-family:var(--mono);}
+.mr{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border);font-size:12px;}
+.mr:last-child{border-bottom:none;}
+.ma{font-family:var(--mono);font-size:13px;font-weight:700;color:var(--g);width:80px;text-align:right;}
+.fs{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--border);}
+.fs:last-child{border-bottom:none;}
+.fs-n{font-family:var(--mono);font-size:8px;color:var(--dim);width:18px;text-align:right;}
+.fs-l{flex:1;font-size:12px;}
+.fs-v{font-family:var(--mono);font-size:16px;font-weight:700;color:var(--g);width:32px;text-align:right;}
+.fs-bw{width:90px;background:var(--s3);border-radius:2px;height:4px;}
+.fs-b{height:100%;border-radius:2px;background:var(--g);}
+.fs-p{font-family:var(--mono);font-size:9px;color:var(--dim);width:28px;text-align:right;}
+.sr{display:grid;grid-template-columns:65px 90px 100px 100px 100px 110px;padding:8px 14px;border-bottom:1px solid rgba(28,33,54,0.5);font-size:11px;align-items:center;}
+.sr.hd{font-family:var(--mono);font-size:8px;color:var(--dim);letter-spacing:1.5px;text-transform:uppercase;padding:10px 14px;border-bottom:1px solid var(--border);}
+.sr.hl{background:rgba(0,245,160,0.04);}
+.sr:last-child{border-bottom:none;}
+.ac{background:var(--s2);border:1px solid var(--border);border-radius:7px;padding:9px 6px;text-align:center;font-family:var(--mono);font-size:9px;}
+.ac .ai{color:var(--dim);font-size:8px;margin-bottom:2px;}
+.ac .av{font-size:20px;font-weight:700;}
+.ac.low .av{color:var(--r);}
+.ac.ok .av{color:var(--g);}
+.ac.full .av{color:var(--y);}
+.ac .an{font-size:7.5px;color:var(--dim);margin-top:2px;}
+.btn{font-family:var(--mono);font-size:9px;letter-spacing:1.5px;text-transform:uppercase;padding:7px 14px;border:1px solid var(--border);border-radius:5px;background:none;color:var(--sub);cursor:pointer;transition:all 0.15s;}
+.btn:hover{border-color:var(--g);color:var(--g);}
+.btn.pri{background:var(--g);color:var(--bg);border-color:var(--g);font-weight:700;}
+.inp{background:var(--s2);border:1px solid var(--border);color:var(--text);font-family:var(--mono);font-size:13px;padding:6px 10px;border-radius:5px;width:100%;}
+.inp:focus{outline:none;border-color:var(--g);}
+.conv-row{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--border);}
+.conv-row:last-child{border-bottom:none;}
+.conv-lbl{font-size:12px;width:140px;flex-shrink:0;}
+.conv-bar-w{flex:1;height:5px;background:var(--s3);border-radius:3px;}
+.conv-bar{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--b2),var(--g));}
+.conv-n{font-family:var(--mono);font-size:13px;font-weight:700;color:var(--g);width:32px;text-align:right;}
+.conv-pct{font-family:var(--mono);font-size:9px;color:var(--dim);width:34px;text-align:right;}
+.script-box{background:var(--s2);border:1px solid var(--border2);border-radius:8px;padding:16px;font-size:12.5px;line-height:1.8;color:var(--text);border-left:3px solid var(--g);}
+.script-box em{color:var(--g);font-style:normal;font-family:var(--mono);font-size:11px;}
+.phase-bar{display:flex;gap:0;border-radius:6px;overflow:hidden;height:7px;margin:10px 0;}
+.phase-seg{flex:1;}
+
+/* ── VISION SPECIFIC ── */
+.principle-card{background:var(--s2);border:1px solid var(--border);border-radius:9px;padding:16px 18px;transition:border-color 0.2s,transform 0.15s;}
+.principle-card:hover{border-color:var(--border2);transform:translateY(-1px);}
+.pc-num{font-family:var(--mono);font-size:9px;color:var(--g);letter-spacing:2px;margin-bottom:8px;}
+.pc-title{font-size:14px;font-weight:700;margin-bottom:6px;}
+.pc-body{font-size:11.5px;color:var(--sub);line-height:1.6;}
+.funnel-arrow{display:flex;flex-direction:column;align-items:center;gap:0;}
+.fa-step{width:100%;padding:9px 16px;border:1px solid var(--border);border-radius:6px;margin-bottom:4px;display:flex;align-items:center;justify-content:space-between;background:var(--s2);transition:border-color 0.15s,background 0.15s;}
+.fa-step:hover{border-color:var(--border2);background:var(--s3);}
+.fa-step.active{border-color:var(--g);background:rgba(0,245,160,0.04);}
+.fa-arrow{font-family:var(--mono);font-size:10px;color:var(--dim);text-align:center;margin-bottom:4px;}
+.channel-row{display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--border);}
+.channel-row:last-child{border-bottom:none;}
+.ch-num{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--g);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:9px;color:var(--g);flex-shrink:0;}
+.ch-name{font-size:13px;font-weight:600;flex:1;}
+.ch-desc{font-size:11.5px;color:var(--sub);}
+.infra-item{display:flex;align-items:flex-start;gap:12px;padding:11px 0;border-bottom:1px solid var(--border);}
+.infra-item:last-child{border-bottom:none;}
+.infra-icon{width:30px;height:30px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;}
+.cell-card{background:var(--s2);border:1px solid var(--border);border-radius:9px;padding:14px;text-align:center;}
+.cell-card .cn{font-family:var(--mono);font-size:9px;color:var(--g);letter-spacing:2px;margin-bottom:8px;}
+.cell-card .cv{font-family:var(--mono);font-size:32px;font-weight:700;color:var(--g);}
+.cell-card .cs{font-size:10.5px;color:var(--sub);margin-top:4px;line-height:1.4;}
+
+/* ── RATIO ── */
+.ratio-hero{text-align:center;padding:20px 16px 10px;}
+.ratio-num{font-family:var(--mono);font-size:64px;font-weight:700;line-height:1;background:linear-gradient(135deg,var(--g),var(--b));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.ratio-lbl{font-family:var(--mono);font-size:9px;color:var(--sub);letter-spacing:3px;text-transform:uppercase;margin-top:5px;}
+.ratio-track{margin:14px 14px 0;background:var(--s3);border-radius:4px;height:5px;}
+.ratio-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--b2),var(--g));}
+.ratio-marks{display:flex;justify-content:space-between;margin:5px 14px 0;font-family:var(--mono);font-size:8px;}
+
+::-webkit-scrollbar{width:4px;height:4px;}
+::-webkit-scrollbar-track{background:var(--s1);}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px;}
+@media(max-width:1100px){.g2,.g3,.g21,.g12,.g31,.g13{grid-template-columns:1fr;}.kgrid{grid-template-columns:1fr 1fr;}}
+@media(max-width:600px){.kgrid{grid-template-columns:1fr;}.sr{grid-template-columns:50px 70px 70px 70px;}.sr>*:nth-child(5),.sr>*:nth-child(6){display:none;}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo"><div class="logo-icon"><div class="logo-dot"></div></div>MotusDAO</div>
+  <div class="nav-wrap">
+    <button class="tab on"  onclick="go('dash',this)">01 Dashboard</button>
+    <button class="tab"     onclick="go('vision',this)">02 Visión</button>
+    <button class="tab"     onclick="go('ventas',this)">03 Ventas<span class="rdot"></span></button>
+    <button class="tab"     onclick="go('psicos',this)">04 Psicólogos</button>
+    <button class="tab"     onclick="go('pacientes',this)">05 Pacientes</button>
+    <button class="tab"     onclick="go('asignacion',this)">06 Asignación</button>
+    <button class="tab"     onclick="go('recluta',this)">07 Reclutamiento</button>
+    <button class="tab"     onclick="go('funnel',this)">08 Funnel</button>
+    <button class="tab"     onclick="go('dinero',this)">09 Dinero</button>
+    <button class="tab"     onclick="go('comunidad',this)">10 Comunidad</button>
+    <button class="tab"     onclick="go('onboarding',this)">11 Onboarding</button>
+    <button class="tab"     onclick="go('escala',this)">12 Escala</button>
+    <button class="tab"     onclick="go('alertas',this)">13 Alertas</button>
+  </div>
+  <div class="hd-meta">
+    <div class="live"><div class="live-dot"></div>LIVE</div>
+    <span class="hd-time" id="clk">--:--:--</span>
+    <span class="hd-fase">FASE 1 — FUNDACIÓN</span>
+  </div>
+</header>
+
+<main>
+
+<!-- ══ 01 DASHBOARD ══ -->
+<div class="sec on" id="dash">
+<div class="slbl"><em>01</em> Dashboard — Centro de Mando</div>
+
+<div style="font-family:var(--mono);font-size:8px;letter-spacing:3px;color:var(--dim);margin-bottom:8px;text-transform:uppercase;">Red Clínica</div>
+<div class="kgrid" style="grid-template-columns:repeat(5,1fr);margin-bottom:10px;">
+  <div class="k g"><div class="klbl">Psicólogos Activos</div><div class="kval">15</div><div class="ksub">membresía activa</div><div class="ktag">Fase 1 ✦</div></div>
+  <div class="k b"><div class="klbl">Psicólogos en Formación</div><div class="kval">13</div><div class="ksub">curso activo</div></div>
+  <div class="k p"><div class="klbl">Psicólogos Certificados</div><div class="kval">8</div><div class="ksub">han completado</div></div>
+  <div class="k o"><div class="klbl">Líderes de Célula</div><div class="kval">1</div><div class="ksub">primera célula</div></div>
+  <div class="k g"><div class="klbl">Células Activas</div><div class="kval">1</div><div class="ksub">de 15 psicólogos</div></div>
+</div>
+
+<div style="font-family:var(--mono);font-size:8px;letter-spacing:3px;color:var(--dim);margin-bottom:8px;text-transform:uppercase;">Flujo de Pacientes</div>
+<div class="kgrid" style="grid-template-columns:repeat(5,1fr);margin-bottom:18px;">
+  <div class="k b"><div class="klbl">Pacientes Activos</div><div class="kval">34</div><div class="ksub">en terapia</div><div class="ktag w">Meta 38</div></div>
+  <div class="k y"><div class="klbl">Ratio P/P</div><div class="kval">2.3</div><div class="ksub">meta: 2.5</div><div class="ktag w">Ideal 2.5</div></div>
+  <div class="k r"><div class="klbl">Ghosting Rate</div><div class="kval">48%</div><div class="ksub">no inician</div><div class="ktag d">Meta &lt;40%</div></div>
+  <div class="k g"><div class="klbl">Nuevos / semana</div><div class="kval">6</div><div class="ksub">esta semana</div><div class="ktag w">Meta 6–8</div></div>
+  <div class="k t"><div class="klbl">Referidos / mes</div><div class="kval">71</div><div class="ksub">este mes</div></div>
+</div>
+
+<div style="display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:14px;margin-bottom:14px;">
+  <!-- RATIO SEMÁFORO -->
+  <div class="panel">
+    <div class="ph"><div class="pt">Ratio Sistema — Semáforo</div><span class="b ok"><span class="bd"></span>Estable</span></div>
+    <div class="ratio-hero">
+      <div class="ratio-num">2.3</div>
+      <div class="ratio-lbl">Pacientes activos / Psicólogo</div>
+    </div>
+    <div class="ratio-track"><div class="ratio-fill" style="width:57%"></div></div>
+    <div class="ratio-marks"><span style="color:var(--r)">0</span><span style="color:var(--r)">1.8⚠</span><span style="color:var(--y)">2.0</span><span style="color:var(--g)">2.5✦</span><span style="color:var(--y)">3.0</span><span style="color:var(--r)">4+</span></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:14px 16px 14px;">
+      <div class="al ok" style="margin:0;padding:8px 10px;"><div class="al-ic">✓</div><div style="font-size:10.5px;">Ratio estable</div></div>
+      <div class="al w" style="margin:0;padding:8px 10px;"><div class="al-ic">⚠</div><div style="font-size:10.5px;">2 sin paciente</div></div>
+      <div class="al d" style="margin:0;padding:8px 10px;"><div class="al-ic">🔴</div><div style="font-size:10.5px;">Ghosting 48%</div></div>
+    </div>
+  </div>
+
+  <!-- CHECKLIST DIARIO -->
+  <div class="panel">
+    <div class="ph"><div class="pt">Rutina Diaria — 10 min</div><span class="b w" id="ck-prog">3 / 5</span></div>
+    <div class="pb">
+      <div class="ci"><div class="cb done" onclick="ck(this)">✓</div><div class="cd">08:00</div><div class="cl done">Revisar pacientes en cola de triage</div></div>
+      <div class="ci"><div class="cb done" onclick="ck(this)">✓</div><div class="cd">08:05</div><div class="cl done">Asignar pacientes pendientes</div></div>
+      <div class="ci"><div class="cb done" onclick="ck(this)">✓</div><div class="cd">08:10</div><div class="cl done">Verificar ratio P/P del sistema</div></div>
+      <div class="ci"><div class="cb" onclick="ck(this)"></div><div class="cd">08:15</div><div class="cl">Revisar psicólogos sin pac. &gt;21 días</div></div>
+      <div class="ci"><div class="cb" onclick="ck(this)"></div><div class="cd">08:20</div><div class="cl">Confirmar membresías activas</div></div>
+      <div style="margin-top:14px;background:var(--s2);border-radius:6px;padding:10px;font-family:var(--mono);font-size:8.5px;color:var(--sub);line-height:1.9;">
+        <div>Ratio &lt; <span style="color:var(--r)">1.8</span> → acción inmediata</div>
+        <div>Sin paciente &gt; <span style="color:var(--r)">21d</span> → asignar hoy</div>
+        <div>Ghosting &gt; <span style="color:var(--r)">60%</span> → revisar triage</div>
+        <div>Nuevo psicólogo → min. <span style="color:var(--g)">2–3 pac. garantizados</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ALERTAS ACTIVAS -->
+  <div class="panel">
+    <div class="ph"><div class="pt">Alertas Activas</div><span class="b d">3 críticas</span></div>
+    <div class="pb">
+      <div class="al d"><div class="al-ic">🔴</div><div><strong>Ghosting 48%</strong> — implementar confirmación 24h esta semana</div></div>
+      <div class="al w"><div class="al-ic">⚠</div><div><strong>P07 Paz Lupo</strong> — sin paciente 23 días. Asignar hoy.</div></div>
+      <div class="al w"><div class="al-ic">⚠</div><div><strong>P13 Elena Kareva</strong> — sin paciente 18 días.</div></div>
+      <div class="al w"><div class="al-ic">⚠</div><div><strong>3 membresías</strong> vencen en &lt;7 días</div></div>
+      <div class="al ok"><div class="al-ic">✓</div><div>6 pacientes referidos esta semana — en rango</div></div>
+      <div class="al ok"><div class="al-ic">✓</div><div>Churn 0% — ninguna cancelación este mes</div></div>
+    </div>
+  </div>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:14px;">
+  <!-- MOTOR PACIENTES -->
+  <div class="panel">
+    <div class="ph"><div class="pt">Motor de Pacientes — 5 Canales</div></div>
+    <div class="pb">
+      <table class="tbl">
+        <tr><th>Canal</th><th>Esta semana</th><th>Vol.</th><th>Estado</th></tr>
+        <tr><td>Contenido RRSS</td><td class="nm" style="color:var(--g)">3</td><td><div class="mb-w"><div class="mb" style="width:50%"></div></div></td><td><span class="b ok">Activo</span></td></tr>
+        <tr><td>Refs. internas</td><td class="nm" style="color:var(--g)">2</td><td><div class="mb-w"><div class="mb" style="width:33%"></div></div></td><td><span class="b ok">Activo</span></td></tr>
+        <tr><td>Convenios</td><td class="nm" style="color:var(--g)">1</td><td><div class="mb-w"><div class="mb" style="width:17%"></div></div></td><td><span class="b w">Incipiente</span></td></tr>
+        <tr><td>SEO / Google</td><td class="nm" style="color:var(--dim)">0</td><td><div class="mb-w"><div class="mb" style="width:0"></div></div></td><td><span class="b off">Pendiente</span></td></tr>
+        <tr><td>Pac. recurrentes</td><td class="nm" style="color:var(--dim)">0</td><td><div class="mb-w"><div class="mb" style="width:0"></div></div></td><td><span class="b off">Fase 2+</span></td></tr>
+      </table>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin-top:12px;">
+        <div style="background:var(--s2);border-radius:6px;padding:9px;text-align:center;"><div class="nm" style="font-size:22px;color:var(--g)">6</div><div style="font-family:var(--mono);font-size:8px;color:var(--dim)">ESTA SEM.</div></div>
+        <div style="background:var(--s2);border-radius:6px;padding:9px;text-align:center;"><div class="nm" style="font-size:22px;color:var(--y)">6–8</div><div style="font-family:var(--mono);font-size:8px;color:var(--dim)">META SEM.</div></div>
+        <div style="background:var(--s2);border-radius:6px;padding:9px;text-align:center;"><div class="nm" style="font-size:22px;color:var(--b)">75</div><div style="font-family:var(--mono);font-size:8px;color:var(--dim)">META MES</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FINANZAS -->
+  <div class="panel">
+    <div class="ph"><div class="pt">Finanzas — Este Mes</div><span class="b ok">Al día</span></div>
+    <div class="pb">
+      <div class="mr"><div style="flex:1">💰 Membresías cobradas</div><div class="ma">$22,500</div><span class="b ok">15/15</span></div>
+      <div class="mr"><div style="flex:1">⏳ Por vencer (&lt;7d)</div><div class="ma" style="color:var(--y)">$4,500</div><span class="b w">3 psis</span></div>
+      <div class="mr"><div style="flex:1">🔴 Atrasadas</div><div class="ma" style="color:var(--r)">$0</div><span class="b ok">0</span></div>
+      <div class="mr"><div style="flex:1">📚 Cursos vendidos</div><div class="ma">$15,000</div><span class="b i">3 ventas</span></div>
+      <div class="dv"></div>
+      <div class="mr"><div style="flex:1;font-weight:700">Total MotusDAO / mes</div><div class="ma" style="font-size:16px;color:var(--g)">$37,500</div></div>
+      <div style="margin-top:10px;font-family:var(--mono);font-size:8.5px;color:var(--dim);line-height:2;">
+        <div>Churn: <span style="color:var(--g)">0%</span> &nbsp;·&nbsp; Duración prom. terapia: <span style="color:var(--b)">3.2 meses</span></div>
+        <div>Meta 30 psis: <span style="color:var(--g)">$75k</span> &nbsp;·&nbsp; Meta 50 psis: <span style="color:var(--g)">$120k</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PIPELINE -->
+  <div class="panel">
+    <div class="ph"><div class="pt">Pipeline — Vista Rápida</div></div>
+    <div class="pb">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
+        <div style="background:var(--s2);border-radius:7px;padding:10px;text-align:center;"><div class="nm" style="font-size:26px;font-weight:700;color:var(--b)">20</div><div style="font-family:var(--mono);font-size:8px;color:var(--dim)">EVALUADOS</div></div>
+        <div style="background:var(--s2);border-radius:7px;padding:10px;text-align:center;"><div class="nm" style="font-size:26px;font-weight:700;color:var(--y)">7</div><div style="font-family:var(--mono);font-size:8px;color:var(--dim)">CONV. ACTIVAS</div></div>
+        <div style="background:var(--s2);border-radius:7px;padding:10px;text-align:center;"><div class="nm" style="font-size:26px;font-weight:700;color:var(--p)">5</div><div style="font-family:var(--mono);font-size:8px;color:var(--dim)">INTERESADOS</div></div>
+        <div style="background:rgba(0,245,160,0.05);border:1px solid rgba(0,245,160,0.2);border-radius:7px;padding:10px;text-align:center;"><div class="nm" style="font-size:26px;font-weight:700;color:var(--g)">15</div><div style="font-family:var(--mono);font-size:8px;color:var(--g)">CURSOS VENDIDOS</div></div>
+      </div>
+      <div style="font-family:var(--mono);font-size:8.5px;color:var(--dim);line-height:1.9;background:var(--s2);border-radius:6px;padding:10px;">
+        <div>Tasa conv. actual: <span style="color:var(--g)">75%</span> (interesado → compra)</div>
+        <div>Próxima sesión info: <span style="color:var(--y)">Jueves 08-03</span></div>
+        <div>Tiempo asig. promedio: <span style="color:var(--g)">&lt;48h</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FASE CRECIMIENTO -->
+<div class="panel">
+  <div class="ph"><div class="pt">Fase de Crecimiento MotusDAO</div><span class="b ok">Fase 1 — Fundación (HOY)</span></div>
+  <div class="pb" style="padding:0;">
+    <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:0;text-align:center;">
+      <div style="padding:14px;border-right:1px solid var(--border);background:rgba(0,245,160,0.04);">
+        <div class="nm" style="font-size:9px;color:var(--g);letter-spacing:2px;margin-bottom:6px;">FASE 1 ← HOY</div>
+        <div style="font-size:13px;font-weight:700;margin-bottom:4px;">Fundación</div>
+        <div class="nm" style="font-size:26px;color:var(--g);font-weight:700;">15</div>
+        <div style="font-size:10px;color:var(--dim)">psicólogos · 1 célula</div>
+        <div class="phase-bar" style="margin-top:8px;"><div class="phase-seg" style="background:var(--g);"></div><div class="phase-seg" style="background:var(--dim);opacity:0.3;"></div><div class="phase-seg" style="background:var(--dim);opacity:0.3;"></div><div class="phase-seg" style="background:var(--dim);opacity:0.3;"></div><div class="phase-seg" style="background:var(--dim);opacity:0.3;"></div></div>
+      </div>
+      <div style="padding:14px;border-right:1px solid var(--border);">
+        <div class="nm" style="font-size:9px;color:var(--dim);letter-spacing:2px;margin-bottom:6px;">FASE 2</div>
+        <div style="font-size:13px;font-weight:700;color:var(--sub);margin-bottom:4px;">Red Estable</div>
+        <div class="nm" style="font-size:26px;color:var(--dim);font-weight:700;">50</div>
+        <div style="font-size:10px;color:var(--dim)">psicólogos · 3 células</div>
+        <div style="font-size:10px;color:var(--dim);margin-top:6px;">La red se autoalimenta</div>
+      </div>
+      <div style="padding:14px;border-right:1px solid var(--border);">
+        <div class="nm" style="font-size:9px;color:var(--dim);letter-spacing:2px;margin-bottom:6px;">FASE 3</div>
+        <div style="font-size:13px;font-weight:700;color:var(--sub);margin-bottom:4px;">Plataforma</div>
+        <div class="nm" style="font-size:26px;color:var(--dim);font-weight:700;">100</div>
+        <div style="font-size:10px;color:var(--dim)">psicólogos · 7 células</div>
+        <div style="font-size:10px;color:var(--dim);margin-top:6px;">Plataforma clínica real</div>
+      </div>
+      <div style="padding:14px;border-right:1px solid var(--border);">
+        <div class="nm" style="font-size:9px;color:var(--dim);letter-spacing:2px;margin-bottom:6px;">FASE 4</div>
+        <div style="font-size:13px;font-weight:700;color:var(--sub);margin-bottom:4px;">Red Nacional</div>
+        <div class="nm" style="font-size:26px;color:var(--dim);font-weight:700;">500</div>
+        <div style="font-size:10px;color:var(--dim)">psicólogos · 33 células</div>
+      </div>
+      <div style="padding:14px;">
+        <div class="nm" style="font-size:9px;color:var(--dim);letter-spacing:2px;margin-bottom:6px;">FASE 5</div>
+        <div style="font-size:13px;font-weight:700;color:var(--sub);margin-bottom:4px;">Infraestructura</div>
+        <div class="nm" style="font-size:26px;color:var(--dim);font-weight:700;">1000</div>
+        <div style="font-size:10px;color:var(--dim)">psicólogos · 67 células</div>
+        <div style="font-size:10px;color:var(--dim);margin-top:6px;">Infra de salud mental</div>
+      </div>
+    </div>
+  </div>
+</div>
+</div><!-- /dash -->
+
+<!-- ══ 02 VISIÓN ══ -->
+<div class="sec" id="vision">
+<div class="slbl"><em>02</em> Visión & Cultura — La identidad de MotusDAO</div>
+
+<div class="g2" style="margin-bottom:14px;">
+  <!-- QUÉ ES / QUÉ NO ES -->
+  <div class="panel">
+    <div class="ph"><div class="pt">MotusDAO — Qué es, qué no es</div></div>
+    <div class="pb">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;">
+        <div>
+          <div style="font-family:var(--mono);font-size:8.5px;color:var(--r);letter-spacing:2px;margin-bottom:8px;">✗ NO ES</div>
+          <div style="background:rgba(255,61,92,0.04);border:1px solid rgba(255,61,92,0.15);border-radius:7px;padding:12px;">
+            <div style="font-size:12px;color:var(--sub);line-height:2.1;">
+              <div>✗ Solo un curso</div>
+              <div>✗ Solo una comunidad</div>
+              <div>✗ Solo un directorio</div>
+              <div>✗ Un marketplace de psicólogos</div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div style="font-family:var(--mono);font-size:8.5px;color:var(--g);letter-spacing:2px;margin-bottom:8px;">✓ SÍ ES</div>
+          <div style="background:rgba(0,245,160,0.04);border:1px solid rgba(0,245,160,0.15);border-radius:7px;padding:12px;">
+            <div style="font-size:12px;color:var(--sub);line-height:2.1;">
+              <div>✓ Infraestructura clínica digital</div>
+              <div>✓ Sistema de formación + red + pacientes</div>
+              <div>✓ Red profesional con flujo constante</div>
+              <div>✓ Motor de liderazgo clínico</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style="background:var(--s2);border-radius:8px;padding:14px;border-left:3px solid var(--g);">
+        <div style="font-family:var(--mono);font-size:8.5px;color:var(--g);letter-spacing:2px;margin-bottom:8px;">PROPUESTA DE VALOR REAL</div>
+        <div style="font-size:13px;font-weight:600;line-height:1.6;">No vendes pacientes. Vendes acceso a red clínica, formación profunda, comunidad profesional y flujo constante de pacientes.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6 PRINCIPIOS CULTURALES -->
+  <div class="panel">
+    <div class="ph"><div class="pt">Principios Culturales — Los 6 Fundamentos</div><span class="b ok">No negociables</span></div>
+    <div class="pb">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div class="principle-card">
+          <div class="pc-num">01 PRINCIPIO</div>
+          <div class="pc-title">Paciente primero</div>
+          <div class="pc-body">Toda decisión operativa está filtrada por el bienestar clínico del paciente.</div>
+        </div>
+        <div class="principle-card">
+          <div class="pc-num">02 PRINCIPIO</div>
+          <div class="pc-title">Liderazgo se gana</div>
+          <div class="pc-body">No se compra ni se declara. Se construye dentro del sistema.</div>
+        </div>
+        <div class="principle-card">
+          <div class="pc-num">03 PRINCIPIO</div>
+          <div class="pc-title">Certificación es filtro real</div>
+          <div class="pc-body">Solo quien cumple estándares clínicos avanza. Protege la red.</div>
+        </div>
+        <div class="principle-card">
+          <div class="pc-num">04 PRINCIPIO</div>
+          <div class="pc-title">Cultura antes que velocidad</div>
+          <div class="pc-body">Mejor crecer lento con estándar que rápido y sin calidad.</div>
+        </div>
+        <div class="principle-card">
+          <div class="pc-num">05 PRINCIPIO</div>
+          <div class="pc-title">Estándar protege finanzas</div>
+          <div class="pc-body">La calidad clínica es lo que mantiene membresías activas.</div>
+        </div>
+        <div class="principle-card">
+          <div class="pc-num">06 PRINCIPIO</div>
+          <div class="pc-title">Infraestructura antes que volumen</div>
+          <div class="pc-body">Construir el sistema correcto antes de escalar a 50–100 psicólogos.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FUNNEL COMPLETO + 5 CANALES + INFRA -->
+<div class="g3" style="margin-bottom:14px;">
+
+  <!-- FUNNEL COMPLETO -->
+  <div class="panel">
+    <div class="ph"><div class="pt">Funnel Completo MotusDAO</div><span class="b ok">Todos pasan por aquí</span></div>
+    <div class="pb" style="padding:12px 14px;">
+      <div class="funnel-arrow">
+        <div class="fa-step active"><span style="font-size:12px;font-weight:600;color:var(--g);">Curso</span><span class="b ok">Entrada</span></div>
+        <div class="fa-arrow">↓</div>
+        <div class="fa-step active"><span style="font-size:12px;">Participación activa</span><span class="b ok">13/15</span></div>
+        <div class="fa-arrow">↓</div>
+        <div class="fa-step active"><span style="font-size:12px;">Taller clínico</span><span class="b ok">10/15</span></div>
+        <div class="fa-arrow">↓</div>
+        <div class="fa-step active"><span style="font-size:12px;">Encuentro clínico</span><span class="b ok">8/15</span></div>
+        <div class="fa-arrow">↓</div>
+        <div class="fa-step"><span style="font-size:12px;">Certificación</span><span class="b i">En proceso</span></div>
+        <div class="fa-arrow">↓</div>
+        <div class="fa-step"><span style="font-size:12px;">Grupo selecto</span><span class="b off">Pendiente</span></div>
+        <div class="fa-arrow">↓</div>
+        <div class="fa-step"><span style="font-size:12px;font-weight:600;">Membresía activa</span><span class="b ok">15/15</span></div>
+        <div class="fa-arrow">↓</div>
+        <div class="fa-step"><span style="font-size:12px;">Recepción de pacientes</span><span class="b ok">13/15</span></div>
+        <div class="fa-arrow">↓</div>
+        <div class="fa-step"><span style="font-size:12px;">Verificación clínica</span><span class="b i">Continua</span></div>
+        <div class="fa-arrow">↓</div>
+        <div class="fa-step"><span style="font-size:12px;color:var(--p);font-weight:600;">Formación de líderes</span><span class="b p">1 líder</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5 CANALES DE PACIENTES -->
+  <div class="panel">
+    <div class="ph"><div class="pt">5 Canales de Pacientes</div><span class="b i">Motor de la red</span></div>
+    <div class="pb">
+      <div class="channel-row">
+        <div class="ch-num">1</div>
+        <div>
+          <div class="ch-name">Contenido educativo</div>
+          <div class="ch-desc">Psicólogos publicando sobre ansiedad, duelo, trauma, TDAH en TikTok, Instagram, YouTube Shorts</div>
+        </div>
+        <span class="b ok">Activo</span>
+      </div>
+      <div class="channel-row">
+        <div class="ch-num">2</div>
+        <div>
+          <div class="ch-name">SEO / Google</div>
+          <div class="ch-desc">Páginas optimizadas: "psicólogo online", "terapia ansiedad", "terapia pareja"</div>
+        </div>
+        <span class="b off">Pendiente</span>
+      </div>
+      <div class="channel-row">
+        <div class="ch-num">3</div>
+        <div>
+          <div class="ch-name">Convenios institucionales</div>
+          <div class="ch-desc">Universidades, startups, empresas pequeñas, organizaciones</div>
+        </div>
+        <span class="b w">Incipiente</span>
+      </div>
+      <div class="channel-row">
+        <div class="ch-num">4</div>
+        <div>
+          <div class="ch-name">Referencias internas</div>
+          <div class="ch-desc">Aparece orgánicamente a partir de ~30 psicólogos. Psicólogos derivan casos entre sí.</div>
+        </div>
+        <span class="b off">Fase 2</span>
+      </div>
+      <div class="channel-row">
+        <div class="ch-num">5</div>
+        <div>
+          <div class="ch-name">Pacientes recurrentes</div>
+          <div class="ch-desc">Pacientes que regresan meses después. Flujo natural sin marketing activo.</div>
+        </div>
+        <span class="b off">Fase 2+</span>
+      </div>
+      <div class="al i" style="margin-top:12px;margin-bottom:0;">
+        <div class="al-ic">💡</div>
+        <div>La red se autoalimenta a partir de <strong>~50 psicólogos</strong>: aparecen referencias internas, reputación clínica y pacientes recurrentes.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODELO FRACTAL + INFRA -->
+  <div style="display:flex;flex-direction:column;gap:14px;">
+
+    <!-- MODELO FRACTAL -->
+    <div class="panel">
+      <div class="ph"><div class="pt">Modelo Fractal — Células</div><span class="b ok">1 célula activa</span></div>
+      <div class="pb">
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px;">
+          <div class="cell-card"><div class="cn">PSICÓLOGOS</div><div class="cv">15</div><div class="cs">por célula</div></div>
+          <div class="cell-card"><div class="cn">ESTRUCTURA</div><div style="font-family:var(--mono);font-size:18px;font-weight:700;color:var(--g);">1+14</div><div class="cs">líder + miembros</div></div>
+          <div class="cell-card"><div class="cn">PAC. ACTIVOS</div><div class="cv">38</div><div class="cs">meta por célula</div></div>
+        </div>
+        <div style="font-size:12px;color:var(--sub);line-height:1.8;border-top:1px solid var(--border);padding-top:10px;">
+          <div style="margin-bottom:5px;"><strong style="color:var(--text);">El líder</strong> coordina encuentros, supervisión, talleres, reclutamiento.</div>
+          <div><strong style="color:var(--text);">No recibe más pacientes.</strong> Recibe prestigio, influencia y liderazgo.</div>
+        </div>
+        <table class="tbl" style="margin-top:12px;">
+          <tr><th>Células</th><th>Psicólogos</th><th>Pac. activos</th><th>Fase</th></tr>
+          <tr><td class="nm" style="color:var(--g)">1</td><td class="nm">15</td><td class="nm" style="color:var(--g)">38</td><td><span class="b ok">HOY</span></td></tr>
+          <tr><td class="nm">3</td><td class="nm">45</td><td class="nm">112</td><td><span class="b w">Fase 2</span></td></tr>
+          <tr><td class="nm">7</td><td class="nm">105</td><td class="nm">263</td><td><span class="b off">Fase 3</span></td></tr>
+          <tr><td class="nm">33</td><td class="nm">495</td><td class="nm">1,238</td><td><span class="b off">Fase 4</span></td></tr>
+        </table>
+      </div>
+    </div>
+
+    <!-- INFRAESTRUCTURA MÍNIMA -->
+    <div class="panel">
+      <div class="ph"><div class="pt">Infraestructura Tecnológica Mínima</div><span class="b w">Construir ahora</span></div>
+      <div class="pb">
+        <div class="infra-item"><div class="infra-icon" style="background:rgba(0,245,160,0.08);">📋</div><div><div style="font-size:12px;font-weight:600;margin-bottom:2px;">CRM Central</div><div style="font-size:11px;color:var(--sub);">Notion, Airtable o Google Sheets. CRM psicólogos + CRM pacientes.</div></div><span class="b ok">✓ Listo</span></div>
+        <div class="infra-item"><div class="infra-icon" style="background:rgba(77,159,255,0.08);">📊</div><div><div style="font-size:12px;font-weight:600;margin-bottom:2px;">Dashboard Tiempo Real</div><div style="font-size:11px;color:var(--sub);">Este Command Center. Métricas + alertas + asignación.</div></div><span class="b ok">✓ Listo</span></div>
+        <div class="infra-item"><div class="infra-icon" style="background:rgba(255,192,56,0.08);">🤖</div><div><div style="font-size:12px;font-weight:600;margin-bottom:2px;">Asignación Automática</div><div style="font-size:11px;color:var(--sub);">Algoritmo score. Módulo 06 de este dashboard.</div></div><span class="b ok">✓ Listo</span></div>
+        <div class="infra-item"><div class="infra-icon" style="background:rgba(192,132,252,0.08);">💳</div><div><div style="font-size:12px;font-weight:600;margin-bottom:2px;">Sistema de Pago</div><div style="font-size:11px;color:var(--sub);">Stripe, MercadoPago o transferencia para cursos y membresías.</div></div><span class="b w">Pendiente</span></div>
+        <div class="infra-item"><div class="infra-icon" style="background:rgba(0,212,255,0.08);">💬</div><div><div style="font-size:12px;font-weight:600;margin-bottom:2px;">Grupo del Curso</div><div style="font-size:11px;color:var(--sub);">Telegram, Slack o Discord. Crear antes de vender.</div></div><span class="b w">Pendiente</span></div>
+        <div class="infra-item" style="border:none;padding-bottom:0;"><div class="infra-icon" style="background:rgba(255,140,66,0.08);">🎓</div><div><div style="font-size:12px;font-weight:600;margin-bottom:2px;">Certificación Digital</div><div style="font-size:11px;color:var(--sub);">Filtro real de calidad. Grabación de encuentros clínicos.</div></div><span class="b off">Fase 2</span></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- OBJETIVOS PRÓXIMOS -->
+<div class="panel">
+  <div class="ph"><div class="pt">Tus Próximos 5 Pasos — El Camino Inmediato</div><span class="b ok">Ejecutar en orden</span></div>
+  <div class="pb" style="padding:0;">
+    <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:0;text-align:center;">
+      <div style="padding:16px;border-right:1px solid var(--border);background:rgba(0,245,160,0.04);">
+        <div class="nm" style="font-size:32px;font-weight:700;color:var(--g);margin-bottom:6px;">①</div>
+        <div style="font-size:12px;font-weight:700;margin-bottom:6px;">Cerrar 15 ventas del curso</div>
+        <div style="font-size:10.5px;color:var(--sub);">Con los 20 candidatos + ciclos de conversión</div>
+        <span class="b ok" style="margin-top:8px;display:inline-flex;">En progreso</span>
+      </div>
+      <div style="padding:16px;border-right:1px solid var(--border);">
+        <div class="nm" style="font-size:32px;font-weight:700;color:var(--b);margin-bottom:6px;">②</div>
+        <div style="font-size:12px;font-weight:700;margin-bottom:6px;">Convertirlos en miembros</div>
+        <div style="font-size:10.5px;color:var(--sub);">Curso → membresía activa → red clínica</div>
+        <span class="b ok" style="margin-top:8px;display:inline-flex;">15/15</span>
+      </div>
+      <div style="padding:16px;border-right:1px solid var(--border);">
+        <div class="nm" style="font-size:32px;font-weight:700;color:var(--y);margin-bottom:6px;">③</div>
+        <div style="font-size:12px;font-weight:700;margin-bottom:6px;">Construir motor de pacientes</div>
+        <div style="font-size:10.5px;color:var(--sub);">Activar los 5 canales. Meta: 6–8 pac/semana</div>
+        <span class="b w" style="margin-top:8px;display:inline-flex;">En construcción</span>
+      </div>
+      <div style="padding:16px;border-right:1px solid var(--border);">
+        <div class="nm" style="font-size:32px;font-weight:700;color:var(--p);margin-bottom:6px;">④</div>
+        <div style="font-size:12px;font-weight:700;margin-bottom:6px;">Distribuir 2–3 pac/psicólogo</div>
+        <div style="font-size:10.5px;color:var(--sub);">Algoritmo de asignación activo. Ratio 2.0–3.0</div>
+        <span class="b ok" style="margin-top:8px;display:inline-flex;">2.3 actual</span>
+      </div>
+      <div style="padding:16px;">
+        <div class="nm" style="font-size:32px;font-weight:700;color:var(--o);margin-bottom:6px;">⑤</div>
+        <div style="font-size:12px;font-weight:700;margin-bottom:6px;">Formar primera célula</div>
+        <div style="font-size:10.5px;color:var(--sub);">15 psicólogos + 1 líder + encuentros funcionando</div>
+        <span class="b ok" style="margin-top:8px;display:inline-flex;">Activa</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /vision -->
+
+<!-- ══ 03 VENTAS ══ -->
+<div class="sec" id="ventas">
+<div class="slbl"><em>03</em> Sistema de Ventas — Kit Operativo para los Primeros 20 Candidatos</div>
+
+<div class="kgrid" style="grid-template-columns:repeat(5,1fr);margin-bottom:18px;">
+  <div class="k b"><div class="klbl">Candidatos evaluados</div><div class="kval">20</div><div class="ksub">listos para contactar</div></div>
+  <div class="k y"><div class="klbl">Respuestas esperadas</div><div class="kval">12–15</div><div class="ksub">60–75% tasa</div></div>
+  <div class="k p"><div class="klbl">Asisten sesión info</div><div class="kval">8–10</div><div class="ksub">45–50%</div></div>
+  <div class="k g"><div class="klbl">Compras esperadas</div><div class="kval">6–8</div><div class="ksub">por ciclo de 20</div></div>
+  <div class="k o"><div class="klbl">Ciclos para 15 ventas</div><div class="kval">2</div><div class="ksub">en paralelo</div></div>
+</div>
+
+<!-- PLAN 7 DÍAS -->
+<div class="panel" style="margin-bottom:14px;">
+  <div class="ph"><div class="pt">Plan de 7 Días — Los Primeros 20 Candidatos</div><span class="b ok">Ejecutar ahora</span></div>
+  <div class="pb" style="padding:0;">
+    <div style="display:grid;grid-template-columns:repeat(7,1fr);">
+      <div style="padding:14px 10px;border-right:1px solid var(--border);text-align:center;"><div style="font-family:var(--mono);font-size:8px;color:var(--g);letter-spacing:2px;margin-bottom:8px;">DÍA 1–2</div><div style="font-size:12px;font-weight:700;margin-bottom:5px;">Contactar</div><div class="nm" style="font-size:24px;font-weight:700;color:var(--b)">20</div><div style="font-size:10px;color:var(--dim);margin-top:4px;line-height:1.4;">Mensaje de apertura clínica a todos</div></div>
+      <div style="padding:14px 10px;border-right:1px solid var(--border);text-align:center;"><div style="font-family:var(--mono);font-size:8px;color:var(--g);letter-spacing:2px;margin-bottom:8px;">DÍA 2–3</div><div style="font-size:12px;font-weight:700;margin-bottom:5px;">Respuestas</div><div class="nm" style="font-size:24px;font-weight:700;color:var(--y)">12–15</div><div style="font-size:10px;color:var(--dim);margin-top:4px;line-height:1.4;">Velocidad de respuesta = conversión</div></div>
+      <div style="padding:14px 10px;border-right:1px solid var(--border);text-align:center;"><div style="font-family:var(--mono);font-size:8px;color:var(--g);letter-spacing:2px;margin-bottom:8px;">DÍA 3–5</div><div style="font-size:12px;font-weight:700;margin-bottom:5px;">Diagnóstico</div><div class="nm" style="font-size:24px;font-weight:700;color:var(--p)">10–12</div><div style="font-size:10px;color:var(--dim);margin-top:4px;line-height:1.4;">3 preguntas. Confirmar fit</div></div>
+      <div style="padding:14px 10px;border-right:1px solid var(--border);text-align:center;"><div style="font-family:var(--mono);font-size:8px;color:var(--g);letter-spacing:2px;margin-bottom:8px;">DÍA 5</div><div style="font-size:12px;font-weight:700;margin-bottom:5px;">Introducir</div><div class="nm" style="font-size:24px;font-weight:700;color:var(--o)">8–10</div><div style="font-size:10px;color:var(--dim);margin-top:4px;line-height:1.4;">Mencionar el curso. Solo a quienes pasaron</div></div>
+      <div style="padding:14px 10px;border-right:1px solid var(--border);text-align:center;"><div style="font-family:var(--mono);font-size:8px;color:var(--g);letter-spacing:2px;margin-bottom:8px;">DÍA 6</div><div style="font-size:12px;font-weight:700;margin-bottom:5px;">Invitar</div><div class="nm" style="font-size:24px;font-weight:700;color:var(--b)">8–10</div><div style="font-size:10px;color:var(--dim);margin-top:4px;line-height:1.4;">Invitar a sesión informativa 30 min</div></div>
+      <div style="padding:14px 10px;border-right:1px solid var(--border);text-align:center;"><div style="font-family:var(--mono);font-size:8px;color:var(--g);letter-spacing:2px;margin-bottom:8px;">DÍA 7</div><div style="font-size:12px;font-weight:700;margin-bottom:5px;">Sesión Info</div><div class="nm" style="font-size:24px;font-weight:700;color:var(--g)">30 min</div><div style="font-size:10px;color:var(--dim);margin-top:4px;line-height:1.4;">Red clínica, no curso. Invitar a comprar</div></div>
+      <div style="padding:14px 10px;text-align:center;"><div style="font-family:var(--mono);font-size:8px;color:var(--g);letter-spacing:2px;margin-bottom:8px;">DÍA 8+</div><div style="font-size:12px;font-weight:700;margin-bottom:5px;">Cierre</div><div class="nm" style="font-size:24px;font-weight:700;color:var(--g)">6–8</div><div style="font-size:10px;color:var(--dim);margin-top:4px;line-height:1.4;">Follow-up + objeciones + confirmar</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="g2" style="margin-bottom:14px;">
+  <!-- 3 SCRIPTS -->
+  <div class="panel">
+    <div class="ph"><div class="pt">3 Scripts Clave — Conversación Completa</div><span class="b ok">Relacional, no comercial</span></div>
+    <div class="pb">
+      <div style="margin-bottom:14px;">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;"><div style="width:22px;height:22px;border-radius:50%;background:rgba(0,245,160,0.1);border:1px solid var(--g);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:9px;color:var(--g);">1</div><div style="font-family:var(--mono);font-size:9px;color:var(--g);letter-spacing:2px;">APERTURA — Día 1–2</div></div>
+        <div class="script-box">Hola <em>[Nombre]</em>, vi tu perfil y me llamó la atención tu trabajo en psicoterapia.<br><br>Estamos reuniendo un pequeño grupo de psicólogos interesados en fortalecer técnica clínica y análisis de casos en terapia online.<br><br>¿Actualmente estás atendiendo pacientes o estás desarrollando consulta privada?</div>
+      </div>
+      <div style="margin-bottom:14px;">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;"><div style="width:22px;height:22px;border-radius:50%;background:rgba(77,159,255,0.1);border:1px solid var(--b);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:9px;color:var(--b);">2</div><div style="font-family:var(--mono);font-size:9px;color:var(--b);letter-spacing:2px;">DIAGNÓSTICO — Día 3–5</div></div>
+        <div class="script-box" style="border-color:var(--b);">Muchos psicólogos con los que estamos hablando sienten que la formación clínica se queda corta. Estamos explorando un espacio donde se revisan casos, técnica y encuadre terapéutico.<br><br><em style="color:var(--b)">3 preguntas:</em> ¿Cuánto tiempo llevas atendiendo? ¿Cuántos pacientes tienes? ¿Qué formación clínica has tomado en los últimos 2 años?</div>
+      </div>
+      <div>
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;"><div style="width:22px;height:22px;border-radius:50%;background:rgba(192,132,252,0.1);border:1px solid var(--p);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:9px;color:var(--p);">3</div><div style="font-family:var(--mono);font-size:9px;color:var(--p);letter-spacing:2px;">OFERTA — Día 5–6</div></div>
+        <div class="script-box" style="border-color:var(--p);">Estamos abriendo un curso para psicólogos que quieren profundizar en técnica de psicoterapia conversacional. Es bastante exigente — trabaja con Freud, Lacan y estructura de intervención.<br><br>Por eso invitamos a pocos perfiles. Abrimos <em style="color:var(--p)">15 lugares</em>. ¿Quieres que te envíe la información y agendamos una llamada de 30 min?</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EMBUDO + SESIÓN INFO -->
+  <div style="display:flex;flex-direction:column;gap:14px;">
+    <div class="panel">
+      <div class="ph"><div class="pt">Embudo — 20 candidatos</div></div>
+      <div class="pb">
+        <div class="conv-row"><div class="conv-lbl">Contactados</div><div class="conv-bar-w"><div class="conv-bar" style="width:100%"></div></div><div class="conv-n">20</div><div class="conv-pct">100%</div></div>
+        <div class="conv-row"><div class="conv-lbl">Respondieron</div><div class="conv-bar-w"><div class="conv-bar" style="width:65%"></div></div><div class="conv-n">13</div><div class="conv-pct">65%</div></div>
+        <div class="conv-row"><div class="conv-lbl">Diagnóstico OK</div><div class="conv-bar-w"><div class="conv-bar" style="width:55%"></div></div><div class="conv-n">11</div><div class="conv-pct">55%</div></div>
+        <div class="conv-row"><div class="conv-lbl">Asisten sesión</div><div class="conv-bar-w"><div class="conv-bar" style="width:45%"></div></div><div class="conv-n">9</div><div class="conv-pct">45%</div></div>
+        <div class="conv-row"><div class="conv-lbl" style="color:var(--g);font-weight:600;">Compran curso</div><div class="conv-bar-w"><div class="conv-bar" style="width:37%"></div></div><div class="conv-n" style="color:var(--g);font-size:17px;">7–8</div><div class="conv-pct" style="color:var(--g)">~40%</div></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="ph"><div class="pt">4 Movimientos que Más Convierten</div><span class="b p">Psicología</span></div>
+      <div class="pb">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div style="padding:12px;background:var(--s2);border-radius:7px;border-left:2px solid var(--g);"><div style="font-family:var(--mono);font-size:8px;color:var(--g);margin-bottom:5px;">RECONOCIMIENTO</div><div style="font-size:11.5px;">Tratar al psicólogo como colega, nunca como cliente</div></div>
+          <div style="padding:12px;background:var(--s2);border-radius:7px;border-left:2px solid var(--b);"><div style="font-family:var(--mono);font-size:8px;color:var(--b);margin-bottom:5px;">EXCLUSIVIDAD</div><div style="font-size:11.5px;">"Solo 15 lugares." Filtra y genera deseo simultáneo</div></div>
+          <div style="padding:12px;background:var(--s2);border-radius:7px;border-left:2px solid var(--p);"><div style="font-family:var(--mono);font-size:8px;color:var(--p);margin-bottom:5px;">PROFUNDIDAD</div><div style="font-size:11.5px;">Freud + Lacan atrae al perfil correcto, repele al incorrecto</div></div>
+          <div style="padding:12px;background:var(--s2);border-radius:7px;border-left:2px solid var(--o);"><div style="font-family:var(--mono);font-size:8px;color:var(--o);margin-bottom:5px;">VELOCIDAD</div><div style="font-size:11.5px;">Ventas ocurren en primeras 48h de interés. No dejes enfriar</div></div>
+        </div>
+        <div class="al i" style="margin-top:10px;margin-bottom:0;"><div class="al-ic">✦</div><div>No vendas un curso. Invita a un psicólogo a <strong>una red clínica seria.</strong></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SESIÓN INFORMATIVA -->
+<div class="panel" style="margin-bottom:14px;">
+  <div class="ph"><div class="pt">Sesión Informativa — 30 minutos (Punto de Conversión)</div><span class="b ok">Aquí se gana o se pierde la venta</span></div>
+  <div class="pb" style="padding:0;">
+    <div style="display:grid;grid-template-columns:repeat(5,1fr);">
+      <div style="padding:16px 12px;border-right:1px solid var(--border);text-align:center;"><div style="font-family:var(--mono);font-size:8px;color:var(--dim);margin-bottom:6px;">0–5 min</div><div style="font-size:13px;font-weight:700;margin-bottom:6px;">El Problema</div><div style="font-size:11px;color:var(--sub);line-height:1.5;">Formación clínica superficial. El mercado necesita terapeutas con técnica real.</div></div>
+      <div style="padding:16px 12px;border-right:1px solid var(--border);text-align:center;"><div style="font-family:var(--mono);font-size:8px;color:var(--dim);margin-bottom:6px;">5–10 min</div><div style="font-size:13px;font-weight:700;margin-bottom:6px;">Qué es MotusDAO</div><div style="font-size:11px;color:var(--sub);line-height:1.5;">Red clínica. No es solo un curso. Es formación + comunidad + pacientes + liderazgo.</div></div>
+      <div style="padding:16px 12px;border-right:1px solid var(--border);text-align:center;"><div style="font-family:var(--mono);font-size:8px;color:var(--dim);margin-bottom:6px;">10–18 min</div><div style="font-size:13px;font-weight:700;margin-bottom:6px;">El Curso</div><div style="font-size:11px;color:var(--sub);line-height:1.5;">Qué enseña, cohorte, nivel de exigencia. Lógica clínica, Freud, Lacan.</div></div>
+      <div style="padding:16px 12px;border-right:1px solid var(--border);text-align:center;"><div style="font-family:var(--mono);font-size:8px;color:var(--dim);margin-bottom:6px;">18–24 min</div><div style="font-size:13px;font-weight:700;margin-bottom:6px;">Para quién SÍ / NO</div><div style="font-size:11px;color:var(--sub);line-height:1.5;">Honestidad sobre el perfil ideal vs perfil que no encaja. Genera confianza.</div></div>
+      <div style="padding:16px 12px;text-align:center;"><div style="font-family:var(--mono);font-size:8px;color:var(--g);margin-bottom:6px;">24–30 min</div><div style="font-size:13px;font-weight:700;color:var(--g);margin-bottom:6px;">Cómo Entrar</div><div style="font-size:11px;color:var(--sub);line-height:1.5;">Precio, fechas, pago. Invitación directa y clara a los 15 lugares.</div></div>
+    </div>
+    <div style="padding:12px 16px;border-top:1px solid var(--border);background:rgba(0,245,160,0.03);font-family:var(--mono);font-size:8.5px;color:var(--dim);line-height:2;">
+      Follow-up día siguiente: <span style="color:var(--text)">"¿Qué te pareció? ¿Crees que el curso podría servirte en tu práctica clínica?"</span>
+    </div>
+  </div>
+</div>
+
+<!-- RUTINA SEMANAL -->
+<div class="panel">
+  <div class="ph"><div class="pt">Rutina Semanal — Operación de Ventas</div></div>
+  <div class="pb" style="padding:0;">
+    <div style="display:grid;grid-template-columns:repeat(5,1fr);">
+      <div style="padding:16px;border-right:1px solid var(--border);"><div style="font-family:var(--mono);font-size:9px;color:var(--g);letter-spacing:2px;margin-bottom:8px;">LUNES</div><div class="nm" style="font-size:24px;color:var(--b);font-weight:700;margin-bottom:4px;">10</div><div style="font-family:var(--mono);font-size:8px;color:var(--dim);margin-bottom:10px;">perfiles</div><div style="font-size:12px;color:var(--sub);line-height:1.6;"><strong style="color:var(--text);display:block;">Scouting Juicebox</strong>Buscar 10 perfiles nuevos. Score + grupo A/B. Solo A avanza.</div></div>
+      <div style="padding:16px;border-right:1px solid var(--border);"><div style="font-family:var(--mono);font-size:9px;color:var(--g);letter-spacing:2px;margin-bottom:8px;">MARTES</div><div class="nm" style="font-size:24px;color:var(--y);font-weight:700;margin-bottom:4px;">5–10</div><div style="font-family:var(--mono);font-size:8px;color:var(--dim);margin-bottom:10px;">mensajes</div><div style="font-size:12px;color:var(--sub);line-height:1.6;"><strong style="color:var(--text);display:block;">Outreach — Apertura</strong>Script de apertura clínica. NO vender directo. Priorizar Digital Therapist.</div></div>
+      <div style="padding:16px;border-right:1px solid var(--border);"><div style="font-family:var(--mono);font-size:9px;color:var(--g);letter-spacing:2px;margin-bottom:8px;">MIÉRCOLES</div><div class="nm" style="font-size:24px;color:var(--p);font-weight:700;margin-bottom:4px;">3–5</div><div style="font-family:var(--mono);font-size:8px;color:var(--dim);margin-bottom:10px;">conv.</div><div style="font-size:12px;color:var(--sub);line-height:1.6;"><strong style="color:var(--text);display:block;">Diagnóstico Clínico</strong>3 preguntas. ¿Pacientes? ¿Formación? ¿Consulta privada? Confirmar fit.</div></div>
+      <div style="padding:16px;border-right:1px solid var(--border);"><div style="font-family:var(--mono);font-size:9px;color:var(--g);letter-spacing:2px;margin-bottom:8px;">JUEVES</div><div class="nm" style="font-size:24px;color:var(--o);font-weight:700;margin-bottom:4px;">1–2</div><div style="font-family:var(--mono);font-size:8px;color:var(--dim);margin-bottom:10px;">sesiones</div><div style="font-size:12px;color:var(--sub);line-height:1.6;"><strong style="color:var(--text);display:block;">Sesión Informativa</strong>Presentar MotusDAO como red clínica. Invitar a comprar al final.</div></div>
+      <div style="padding:16px;"><div style="font-family:var(--mono);font-size:9px;color:var(--g);letter-spacing:2px;margin-bottom:8px;">VIERNES</div><div class="nm" style="font-size:24px;color:var(--g);font-weight:700;margin-bottom:4px;">∞</div><div style="font-family:var(--mono);font-size:8px;color:var(--dim);margin-bottom:10px;">cierre</div><div style="font-size:12px;color:var(--sub);line-height:1.6;"><strong style="color:var(--text);display:block;">Follow-up + Cierre</strong>"¿Qué te pareció?" — Objeciones → confirmar compras → preparar siguiente ciclo.</div></div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /ventas -->
+
+<!-- ══ 04 PSICÓLOGOS ══ -->
+<div class="sec" id="psicos">
+<div class="slbl"><em>04</em> CRM de Psicólogos — Cohorte Fundadora</div>
+<div class="panel">
+  <div class="ph"><div class="pt">15 Miembros Activos</div><div style="display:flex;gap:6px;"><span class="b ok">13 OK</span><span class="b d">2 Alerta</span></div></div>
+  <table class="tbl"><thead><tr><th>Psicólogo</th><th>Tipo</th><th>Score</th><th>Pacientes</th><th>Cap.</th><th>Carga</th><th>Últ. Asig.</th><th>Encuentros</th><th>Membresía</th><th>Status</th></tr></thead><tbody id="tb-psicos"></tbody></table>
+</div>
+</div>
+
+<!-- ══ 05 PACIENTES ══ -->
+<div class="sec" id="pacientes">
+<div class="slbl"><em>05</em> CRM de Pacientes</div>
+<div class="kgrid" style="grid-template-columns:repeat(5,1fr);">
+  <div class="k g"><div class="klbl">Activos</div><div class="kval">34</div></div>
+  <div class="k y"><div class="klbl">En Triage</div><div class="kval">8</div></div>
+  <div class="k r"><div class="klbl">Ghosting</div><div class="kval">29</div></div>
+  <div class="k b"><div class="klbl">Total Referidos</div><div class="kval">71</div></div>
+  <div class="k g"><div class="klbl">Terminados</div><div class="kval">8</div></div>
+</div>
+<div class="g2">
+  <div class="panel"><div class="ph"><div class="pt">Cola de Triage</div></div><div class="pb"><table class="tbl"><tr><th>#</th><th>Motivo</th><th>Disponibilidad</th><th>Estado</th><th>Acción</th></tr><tr><td class="nm" style="color:var(--dim)">#71</td><td>Ansiedad generalizada</td><td>Mañanas</td><td><span class="b w">Triage</span></td><td><button class="btn" style="padding:3px 9px;font-size:8px">Asignar</button></td></tr><tr><td class="nm" style="color:var(--dim)">#70</td><td>Duelo / pérdida</td><td>Tardes</td><td><span class="b w">Triage</span></td><td><button class="btn" style="padding:3px 9px;font-size:8px">Asignar</button></td></tr><tr><td class="nm" style="color:var(--dim)">#69</td><td>Terapia de pareja</td><td>Fines semana</td><td><span class="b i">Listo</span></td><td><button class="btn pri" style="padding:3px 9px;font-size:8px">Asignar</button></td></tr></table></div></div>
+  <div class="panel"><div class="ph"><div class="pt">Motivos de Consulta</div></div><div class="pb"><table class="tbl"><tr><th>Motivo</th><th>N</th><th>Vol.</th></tr><tr><td>Ansiedad</td><td class="nm" style="color:var(--g)">11</td><td><div class="mb-w"><div class="mb" style="width:65%"></div></div></td></tr><tr><td>Depresión</td><td class="nm" style="color:var(--g)">7</td><td><div class="mb-w"><div class="mb" style="width:41%"></div></div></td></tr><tr><td>Relaciones</td><td class="nm" style="color:var(--g)">6</td><td><div class="mb-w"><div class="mb" style="width:35%"></div></div></td></tr><tr><td>Duelo</td><td class="nm" style="color:var(--g)">4</td><td><div class="mb-w"><div class="mb" style="width:24%"></div></div></td></tr><tr><td>Trauma</td><td class="nm" style="color:var(--g)">3</td><td><div class="mb-w"><div class="mb" style="width:18%"></div></div></td></tr><tr><td>Otros</td><td class="nm" style="color:var(--g)">3</td><td><div class="mb-w"><div class="mb" style="width:18%"></div></div></td></tr></table></div></div>
+</div>
+</div>
+
+<!-- ══ 06 ASIGNACIÓN ══ -->
+<div class="sec" id="asignacion">
+<div class="slbl"><em>06</em> Motor de Asignación</div>
+<div class="g2">
+  <div class="panel"><div class="ph"><div class="pt">Distribución Actual</div><span class="b w">Prom: 2.3</span></div><div class="pb"><div style="display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-bottom:14px;" id="acells"></div><div style="display:flex;gap:12px;font-family:var(--mono);font-size:8px;color:var(--dim)"><span style="color:var(--r)">● 0–1 Bajo</span><span style="color:var(--g)">● 2–3 OK</span><span style="color:var(--y)">● 4+ Lleno</span></div></div></div>
+  <div class="panel"><div class="ph"><div class="pt">Score de Asignación</div></div><div class="pb"><div class="al i" style="margin-bottom:12px;"><div class="al-ic">🧮</div><div>Score = Capacidad libre + Días sin paciente − Pacientes activos</div></div><div id="score-list"></div><div style="margin-top:14px;"><button class="btn pri" onclick="doAssign()">▶ Asignar Siguiente Paciente</button></div></div></div>
+</div>
+</div>
+
+<!-- ══ 07 RECLUTAMIENTO ══ -->
+<div class="sec" id="recluta">
+<div class="slbl"><em>07</em> Pipeline de Reclutamiento</div>
+<div class="kgrid" style="grid-template-columns:repeat(5,1fr);">
+  <div class="k b"><div class="klbl">Evaluados</div><div class="kval">20</div></div>
+  <div class="k g"><div class="klbl">Contactados</div><div class="kval">10</div></div>
+  <div class="k y"><div class="klbl">Conversaciones</div><div class="kval">7</div></div>
+  <div class="k p"><div class="klbl">Interesados</div><div class="kval">5</div></div>
+  <div class="k g"><div class="klbl">Curso Vendido</div><div class="kval">15</div></div>
+</div>
+<div class="panel"><div class="ph"><div class="pt">Candidatos — Grupo A+B</div></div><table class="tbl"><thead><tr><th>#</th><th>Nombre</th><th>Tipo</th><th>Score</th><th>Grupo</th><th>Prob.</th><th>Estado</th></tr></thead><tbody id="tb-recruit"></tbody></table></div>
+</div>
+
+<!-- ══ 08 FUNNEL ══ -->
+<div class="sec" id="funnel">
+<div class="slbl"><em>08</em> Funnel MotusDAO</div>
+<div class="g12">
+  <div class="panel"><div class="ph"><div class="pt">Etapas — Cohorte Fundadora</div></div><div class="pb" id="funnel-steps"></div></div>
+  <div class="panel"><div class="ph"><div class="pt">Perfiles en el Pool</div></div><div class="pb"><table class="tbl"><tr><th>Tipo</th><th>N</th><th>%</th></tr><tr><td>Digital Therapist</td><td class="nm" style="color:var(--g)">6</td><td><div class="mb-w"><div class="mb" style="width:40%"></div></div></td></tr><tr><td>Institutional Therapist</td><td class="nm" style="color:var(--g)">5</td><td><div class="mb-w"><div class="mb" style="width:33%"></div></div></td></tr><tr><td>Identity Builder</td><td class="nm" style="color:var(--g)">3</td><td><div class="mb-w"><div class="mb" style="width:20%"></div></div></td></tr><tr><td>Academic Clinician</td><td class="nm" style="color:var(--g)">2</td><td><div class="mb-w"><div class="mb" style="width:13%"></div></div></td></tr><tr><td>Practice Builder</td><td class="nm" style="color:var(--g)">1</td><td><div class="mb-w"><div class="mb" style="width:7%"></div></div></td></tr></table></div></div>
+</div>
+</div>
+
+<!-- ══ 09 DINERO ══ -->
+<div class="sec" id="dinero">
+<div class="slbl"><em>09</em> Control Financiero</div>
+<div class="kgrid" style="grid-template-columns:repeat(6,1fr);">
+  <div class="k g"><div class="klbl">Membresías Cobradas</div><div class="kval" style="font-size:18px">$22,500</div><div class="ksub">15/15</div></div>
+  <div class="k y"><div class="klbl">Por Vencer &lt;7d</div><div class="kval" style="font-size:18px">$4,500</div><div class="ksub">3 psicólogos</div></div>
+  <div class="k r"><div class="klbl">Atrasadas</div><div class="kval">$0</div></div>
+  <div class="k b"><div class="klbl">Cursos Vendidos</div><div class="kval" style="font-size:18px">$15,000</div></div>
+  <div class="k p"><div class="klbl">Total / mes</div><div class="kval" style="font-size:18px">$37,500</div></div>
+  <div class="k o"><div class="klbl">Churn Rate</div><div class="kval">0%</div></div>
+</div>
+<div class="g2">
+  <div class="panel"><div class="ph"><div class="pt">Estado Membresías</div></div><div class="pb"><table class="tbl" id="tb-money"></table></div></div>
+  <div class="panel"><div class="ph"><div class="pt">Proyección de Ingresos</div></div><div class="pb"><table class="tbl"><tr><th>Psicólogos</th><th>Membresías/mes</th><th>Cursos/mes</th><th>Total</th></tr><tr><td class="nm" style="color:var(--g)">15 ← HOY</td><td class="nm">$22,500</td><td class="nm">$15,000</td><td class="nm" style="color:var(--g);font-weight:700">$37,500</td></tr><tr><td class="nm">30</td><td class="nm">$45,000</td><td class="nm">$30,000</td><td class="nm" style="color:var(--g)">$75,000</td></tr><tr><td class="nm">50</td><td class="nm">$75,000</td><td class="nm">$45,000</td><td class="nm" style="color:var(--g)">$120,000</td></tr><tr><td class="nm">100</td><td class="nm">$150,000</td><td class="nm">$75,000</td><td class="nm" style="color:var(--g)">$225,000</td></tr></table></div></div>
+</div>
+</div>
+
+<!-- ══ 10 COMUNIDAD ══ -->
+<div class="sec" id="comunidad">
+<div class="slbl"><em>10</em> Comunidad Clínica</div>
+<div class="g2">
+  <div class="panel"><div class="ph"><div class="pt">Calendario — Marzo</div></div><div class="pb"><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-bottom:6px;"><div style="font-family:var(--mono);font-size:8px;color:var(--dim);text-align:center;padding:3px">LUN</div><div style="font-family:var(--mono);font-size:8px;color:var(--dim);text-align:center;padding:3px">MAR</div><div style="font-family:var(--mono);font-size:8px;color:var(--dim);text-align:center;padding:3px">MIÉ</div><div style="font-family:var(--mono);font-size:8px;color:var(--dim);text-align:center;padding:3px">JUE</div><div style="font-family:var(--mono);font-size:8px;color:var(--dim);text-align:center;padding:3px">VIE</div><div style="font-family:var(--mono);font-size:8px;color:var(--dim);text-align:center;padding:3px">SÁB</div><div style="font-family:var(--mono);font-size:8px;color:var(--dim);text-align:center;padding:3px">DOM</div></div><div id="cal-grid" style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px;"></div></div></div>
+  <div class="panel"><div class="ph"><div class="pt">Temperatura de Participación</div></div><div class="pb"><table class="tbl" id="tb-comunidad"></table></div></div>
+</div>
+</div>
+
+<!-- ══ 11 ONBOARDING ══ -->
+<div class="sec" id="onboarding">
+<div class="slbl"><em>11</em> Onboarding — Del Pago al Compromiso</div>
+<div class="g2">
+  <div class="panel"><div class="ph"><div class="pt">Checklist Día 0–7</div><span class="b d">Crítico</span></div><div class="pb">
+    <div class="ci"><div class="cb done" onclick="ck(this)">✓</div><div class="cd">Día 0</div><div class="cl done">Email bienvenida + acceso al curso</div></div>
+    <div class="ci"><div class="cb done" onclick="ck(this)">✓</div><div class="cd">Día 1</div><div class="cl done">Mensaje personal de bienvenida (WhatsApp)</div></div>
+    <div class="ci"><div class="cb done" onclick="ck(this)">✓</div><div class="cd">Día 2</div><div class="cl done">Invitar al grupo de comunidad MotusDAO</div></div>
+    <div class="ci"><div class="cb" onclick="ck(this)"></div><div class="cd">Día 3</div><div class="cl">Verificar que inició el curso (1ra clase vista)</div></div>
+    <div class="ci"><div class="cb" onclick="ck(this)"></div><div class="cd">Día 5</div><div class="cl">Check-in: ¿cómo vas con el material?</div></div>
+    <div class="ci"><div class="cb" onclick="ck(this)"></div><div class="cd">Día 7</div><div class="cl">Presentar al grupo en encuentro o canal</div></div>
+  </div></div>
+  <div class="panel"><div class="ph"><div class="pt">Checklist Días 8–30</div></div><div class="pb">
+    <div class="ci"><div class="cb" onclick="ck(this)"></div><div class="cd">Día 10</div><div class="cl">Invitar a primer Encuentro Clínico del mes</div></div>
+    <div class="ci"><div class="cb" onclick="ck(this)"></div><div class="cd">Día 14</div><div class="cl">Asignar primer paciente de la red</div></div>
+    <div class="ci"><div class="cb" onclick="ck(this)"></div><div class="cd">Día 15</div><div class="cl">Check-in post primer paciente</div></div>
+    <div class="ci"><div class="cb" onclick="ck(this)"></div><div class="cd">Día 20</div><div class="cl">Presentar ruta de membresía y beneficios</div></div>
+    <div class="ci"><div class="cb" onclick="ck(this)"></div><div class="cd">Día 25</div><div class="cl">Conversación 1:1 sobre su experiencia</div></div>
+    <div class="ci"><div class="cb" onclick="ck(this)"></div><div class="cd">Día 30</div><div class="cl">Invitar a comprar membresía — conversión</div></div>
+  </div></div>
+</div>
+<div class="panel"><div class="ph"><div class="pt">Estado Onboarding — Cohorte</div></div><div class="pb"><table class="tbl" id="tb-onboarding"></table></div></div>
+</div>
+
+<!-- ══ 12 ESCALA ══ -->
+<div class="sec" id="escala">
+<div class="slbl"><em>12</em> Modelo de Escala</div>
+<div class="panel" style="margin-bottom:14px;">
+  <div class="ph"><div class="pt">Simulador Interactivo</div><span class="b ok">Editable</span></div>
+  <div class="pb">
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:18px;">
+      <div><div style="font-family:var(--mono);font-size:9px;color:var(--sub);margin-bottom:6px;">Psicólogos</div><input type="number" class="inp" id="sp" value="15" oninput="simUpdate()"></div>
+      <div><div style="font-family:var(--mono);font-size:9px;color:var(--sub);margin-bottom:6px;">Pacientes / psicólogo</div><input type="number" class="inp" id="sr" value="2.5" step="0.1" oninput="simUpdate()"></div>
+      <div><div style="font-family:var(--mono);font-size:9px;color:var(--sub);margin-bottom:6px;">Ghosting %</div><input type="number" class="inp" id="sg" value="50" oninput="simUpdate()"></div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;" id="sim-out"></div>
+  </div>
+</div>
+<div class="panel">
+  <div class="ph"><div class="pt">Tabla Completa — 1 a 1000</div></div>
+  <div class="sr hd"><span>Psicólogos</span><span>Pac. Activos</span><span>Pac. Referidos</span><span>Ing. Red/mes</span><span>Ing. MotusDAO</span><span>Fase</span></div>
+  <div id="scale-tbl"></div>
+</div>
+</div>
+
+<!-- ══ 13 ALERTAS ══ -->
+<div class="sec" id="alertas">
+<div class="slbl"><em>13</em> Sistema de Alertas</div>
+<div class="g2">
+  <div class="panel"><div class="ph"><div class="pt">Alertas Activas</div><span class="b d">3 críticas</span></div><div class="pb">
+    <div class="al d"><div class="al-ic">🔴</div><div><strong>Ghosting 48%</strong> — implementar confirmación 24h + depósito previo esta semana</div></div>
+    <div class="al w"><div class="al-ic">⚠</div><div><strong>P07 Paz Lupo</strong> — sin paciente 23 días. Asignar hoy. Score más alto del sistema.</div></div>
+    <div class="al w"><div class="al-ic">⚠</div><div><strong>P13 Elena Kareva</strong> — sin paciente 18 días. Próxima en cola.</div></div>
+    <div class="al w"><div class="al-ic">⚠</div><div><strong>3 membresías</strong> vencen en &lt;7 días (P07, P13, P14)</div></div>
+    <div class="al ok"><div class="al-ic">✓</div><div>6 pacientes referidos esta semana — en rango (6–8)</div></div>
+    <div class="al ok"><div class="al-ic">✓</div><div>Churn 0% — ninguna cancelación este mes</div></div>
+    <div class="al ok"><div class="al-ic">✓</div><div>Tiempo asignación promedio: &lt;48h — dentro del estándar</div></div>
+  </div></div>
+  <div class="panel"><div class="ph"><div class="pt">Reglas del Sistema</div></div><div class="pb">
+    <table class="tbl"><tr><th>Regla</th><th>Umbral</th><th>Actual</th><th>Estado</th></tr>
+    <tr><td>Ratio mínimo P/P</td><td class="nm">≥ 2.0</td><td class="nm" style="color:var(--g)">2.3</td><td><span class="b ok">OK</span></td></tr>
+    <tr><td>Ratio ideal P/P</td><td class="nm">2.5</td><td class="nm" style="color:var(--y)">2.3</td><td><span class="b w">Cerca</span></td></tr>
+    <tr><td>Ratio peligro</td><td class="nm">&lt; 1.8</td><td class="nm" style="color:var(--g)">2.3</td><td><span class="b ok">OK</span></td></tr>
+    <tr><td>Máx. pac. / psicólogo</td><td class="nm">5</td><td class="nm" style="color:var(--g)">3 máx</td><td><span class="b ok">OK</span></td></tr>
+    <tr><td>Sin paciente (alerta)</td><td class="nm">&gt; 21d</td><td class="nm" style="color:var(--r)">2 casos</td><td><span class="b d">Acción</span></td></tr>
+    <tr><td>Ghosting meta</td><td class="nm">&lt; 40%</td><td class="nm" style="color:var(--r)">48%</td><td><span class="b d">Acción</span></td></tr>
+    <tr><td>Pac. nuevos / semana</td><td class="nm">6–8</td><td class="nm" style="color:var(--g)">6</td><td><span class="b ok">OK</span></td></tr>
+    <tr><td>Tiempo asignación</td><td class="nm">&lt; 48h</td><td class="nm" style="color:var(--g)">&lt;24h</td><td><span class="b ok">OK</span></td></tr>
+    <tr><td>Churn mensual</td><td class="nm">&lt; 10%</td><td class="nm" style="color:var(--g)">0%</td><td><span class="b ok">Excelente</span></td></tr>
+    <tr><td>Mín. pac. garantiz. / nuevo psi.</td><td class="nm">≥ 2–3</td><td class="nm" style="color:var(--g)">✓</td><td><span class="b ok">OK</span></td></tr>
+    </table>
+    <div style="margin-top:12px;padding:12px;background:var(--s2);border-radius:6px;border-left:2px solid var(--g);font-size:12px;line-height:1.6;">
+      <div style="font-family:var(--mono);font-size:8px;color:var(--dim);margin-bottom:5px;letter-spacing:2px;">REGLA DE ORO</div>
+      Nunca agregues psicólogos sin tener <span style="color:var(--g);font-family:var(--mono)">2–3 pacientes activos garantizados</span> por nuevo miembro. La membresía se paga sola cuando el psicólogo tiene 2.5 pacientes activos.
+    </div>
+  </div></div>
+</div>
+</div>
+
+</main>
+
+<script>
+// DATA
+const psicos=[
+  {id:'P01',name:'Frida Jacobsen',tipo:'Digital Therapist',score:8.8,pac:3,cap:8,dias:3,enc:2,mem:'activa'},
+  {id:'P02',name:'Carol Veiguela',tipo:'Practicing Therapist',score:8.8,pac:3,cap:8,dias:5,enc:3,mem:'activa'},
+  {id:'P03',name:'Adriana Plata',tipo:'Digital Therapist',score:8.7,pac:2,cap:8,dias:7,enc:2,mem:'activa'},
+  {id:'P04',name:'Quetzalli Muñoz',tipo:'Digital Therapist',score:8.4,pac:3,cap:8,dias:4,enc:2,mem:'activa'},
+  {id:'P05',name:'Carlos Nava',tipo:'Practice Builder',score:8.6,pac:2,cap:10,dias:6,enc:3,mem:'activa'},
+  {id:'P06',name:'Angela Barrera',tipo:'Digital Therapist',score:8.0,pac:3,cap:8,dias:3,enc:2,mem:'activa'},
+  {id:'P07',name:'Paz Lupo',tipo:'Theoretical Therapist',score:7.5,pac:1,cap:6,dias:23,enc:1,mem:'activa'},
+  {id:'P08',name:'Maria Lara',tipo:'Academic Clinician',score:8.6,pac:2,cap:8,dias:9,enc:3,mem:'activa'},
+  {id:'P09',name:'Montserrat Reyes',tipo:'Identity Builder',score:7.9,pac:3,cap:8,dias:5,enc:2,mem:'activa'},
+  {id:'P10',name:'Karina Meza',tipo:'Identity Builder',score:7.5,pac:2,cap:7,dias:8,enc:1,mem:'activa'},
+  {id:'P11',name:'Joshua Durante',tipo:'Institutional Therapist',score:8.1,pac:2,cap:8,dias:10,enc:2,mem:'activa'},
+  {id:'P12',name:'Rodolfo Santana',tipo:'Institutional Therapist',score:8.3,pac:2,cap:8,dias:11,enc:2,mem:'activa'},
+  {id:'P13',name:'Elena Kareva',tipo:'Trauma Specialist',score:7.3,pac:1,cap:6,dias:18,enc:1,mem:'activa'},
+  {id:'P14',name:'Zyanya Casanova',tipo:'New Therapist',score:7.4,pac:2,cap:6,dias:12,enc:1,mem:'activa'},
+  {id:'P15',name:'Paola Gutiérrez',tipo:'Hospital Therapist',score:7.8,pac:2,cap:7,dias:14,enc:2,mem:'activa'},
+];
+const recruits=[
+  {n:'Frida Jacobsen',tipo:'Digital Therapist',score:8.8,grp:'A',buy:'Alta',estado:'Curso vendido'},
+  {n:'Carol Veiguela',tipo:'Practicing Therapist',score:8.8,grp:'A',buy:'Alta',estado:'Curso vendido'},
+  {n:'Adriana Plata',tipo:'Digital Therapist',score:8.7,grp:'A',buy:'Alta',estado:'Curso vendido'},
+  {n:'Quetzalli Muñoz',tipo:'Digital Therapist',score:8.4,grp:'A',buy:'Alta',estado:'Curso vendido'},
+  {n:'Carlos Nava',tipo:'Practice Builder',score:8.6,grp:'A',buy:'Media-Alta',estado:'Curso vendido'},
+  {n:'Angela Barrera',tipo:'Digital Therapist',score:8.0,grp:'A',buy:'Media-Alta',estado:'Curso vendido'},
+  {n:'Montserrat Reyes',tipo:'Identity Builder',score:7.9,grp:'B',buy:'Alta',estado:'Curso vendido'},
+  {n:'Karina Meza',tipo:'Identity Builder',score:7.5,grp:'B',buy:'Alta',estado:'Curso vendido'},
+  {n:'Candidato #21',tipo:'Digital Therapist',score:null,grp:'—',buy:'—',estado:'Identificado'},
+  {n:'Candidato #22',tipo:'—',score:null,grp:'—',buy:'—',estado:'Evaluando'},
+];
+const funnelData=[
+  {lbl:'Candidatos identificados',n:20,base:20},{lbl:'Contactados',n:18,base:20},
+  {lbl:'Respondieron',n:12,base:20},{lbl:'Conversación activa',n:8,base:20},
+  {lbl:'Interesados en curso',n:6,base:20},{lbl:'Curso comprado',n:15,base:20},
+  {lbl:'Participación activa',n:13,base:20},{lbl:'Encuentro clínico',n:10,base:20},
+  {lbl:'Certificados',n:0,base:20},{lbl:'Membresía activa',n:15,base:20},
+  {lbl:'Formación de líderes',n:1,base:20},
+];
+const scalePoints=[1,5,10,15,20,30,50,100,500,1000];
+const fases={1:'Piloto',5:'Piloto',10:'Piloto',15:'Fundación',20:'Fundación',30:'Crecimiento',50:'Red Estable',100:'Plataforma',500:'Red Nacional',1000:'Infraestructura'};
+
+// NAV
+function go(id,el){
+  document.querySelectorAll('.sec').forEach(s=>s.classList.remove('on'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  document.getElementById(id).classList.add('on');
+  el.classList.add('on');
+}
+
+// CLOCK
+setInterval(()=>{document.getElementById('clk').textContent=new Date().toLocaleTimeString('es-MX');},1000);
+
+// CHECKLIST
+let ckDone=3,ckTotal=5;
+function ck(el){
+  const was=el.classList.contains('done');
+  el.classList.toggle('done');el.textContent=el.classList.contains('done')?'✓':'';
+  el.closest('.ci').querySelector('.cl').classList.toggle('done',el.classList.contains('done'));
+  if(!was)ckDone++;else ckDone--;
+  const p=document.getElementById('ck-prog');
+  if(p){p.textContent=ckDone+' / '+ckTotal;p.className='b '+(ckDone===ckTotal?'ok':'w');}
+}
+
+// PSICOS
+function buildPsicos(){
+  document.getElementById('tb-psicos').innerHTML=psicos.map(p=>{
+    const pct=Math.round(p.pac/p.cap*100);
+    const st=p.dias>20?'d':p.pac<=1?'w':'ok';
+    const stL=p.dias>20?'⚠ Revisar':p.pac<=1?'Baja carga':'Activo';
+    return`<tr><td><strong>${p.name}</strong> <span class="nm" style="font-size:8px;color:var(--dim)">${p.id}</span></td><td style="font-size:11px;color:var(--sub)">${p.tipo}</td><td class="nm" style="color:var(--g)">${p.score}</td><td><span class="nm" style="color:var(--g);font-size:15px;font-weight:700">${p.pac}</span></td><td class="nm" style="color:var(--dim)">${p.cap}</td><td><div style="display:flex;align-items:center;gap:5px"><div class="mb-w"><div class="mb ${pct>75?'r':''}" style="width:${pct}%"></div></div><span class="nm" style="font-size:8px;color:var(--dim)">${pct}%</span></div></td><td class="nm" style="color:${p.dias>14?'var(--r)':'var(--dim)'}">hace ${p.dias}d</td><td class="nm" style="color:var(--b)">${p.enc}</td><td><span class="b ok"><span class="bd"></span>${p.mem}</span></td><td><span class="b ${st}">${stL}</span></td></tr>`;
+  }).join('');
+}
+
+// ASSIGN
+function buildAssign(){
+  document.getElementById('acells').innerHTML=psicos.map(p=>{
+    const cls=p.pac<=1?'low':p.pac>=4?'full':'ok';
+    return`<div class="ac ${cls}"><div class="ai">${p.id}</div><div class="av">${p.pac}</div><div class="an">${p.name.split(' ')[0]}</div></div>`;
+  }).join('');
+}
+function buildScores(){
+  const s=psicos.map(p=>({...p,s:(p.cap-p.pac)+Math.min(p.dias,20)-p.pac})).sort((a,b)=>b.s-a.s).slice(0,5);
+  document.getElementById('score-list').innerHTML=s.map((p,i)=>`
+    <div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);${i===0?'border-left:2px solid var(--g);padding-left:9px;margin-left:-9px':''}">
+      <div class="nm" style="font-size:8px;color:var(--dim);width:20px">${p.id}</div>
+      <div style="flex:1"><div style="font-size:12px;font-weight:${i===0?700:400}">${p.name}</div><div class="nm" style="font-size:8.5px;color:var(--dim)">${p.pac} pac · sin pac hace ${p.dias}d</div></div>
+      <div style="text-align:center"><div class="nm" style="font-size:19px;font-weight:700;color:${i===0?'var(--g)':'var(--sub)'}">${p.s}</div><div style="font-family:var(--mono);font-size:7px;color:var(--dim)">SCORE</div></div>
+    </div>`).join('');
+}
+function doAssign(){
+  const top=psicos.slice().sort((a,b)=>((b.cap-b.pac)+Math.min(b.dias,20)-b.pac)-((a.cap-a.pac)+Math.min(a.dias,20)-a.pac))[0];
+  alert(`✓ Asignado a: ${top.name}\nScore: ${(top.cap-top.pac)+Math.min(top.dias,20)-top.pac}`);
+}
+
+// RECRUIT
+function buildRecruit(){
+  const sm={'Curso vendido':'ok','Interesado':'w','Contactado':'i','Conversación':'i','Identificado':'off','Evaluando':'off'};
+  document.getElementById('tb-recruit').innerHTML=`<thead><tr><th>#</th><th>Nombre</th><th>Tipo</th><th>Score</th><th>Grupo</th><th>Prob.</th><th>Estado</th></tr></thead><tbody>${recruits.map((r,i)=>`<tr><td class="nm" style="color:var(--dim)">${i+1}</td><td><strong>${r.n}</strong></td><td style="font-size:11px;color:var(--sub)">${r.tipo}</td><td class="nm" style="color:var(--g)">${r.score||'—'}</td><td><span class="b ${r.grp==='A'?'ok':r.grp==='B'?'w':'off'}">${r.grp}</span></td><td><span class="b ${r.buy==='Alta'?'ok':r.buy==='Media-Alta'?'w':'off'}">${r.buy}</span></td><td><span class="b ${sm[r.estado]||'off'}">${r.estado}</span></td></tr>`).join('')}</tbody>`;
+}
+
+// FUNNEL
+function buildFunnel(){
+  document.getElementById('funnel-steps').innerHTML=funnelData.map((f,i)=>`
+    <div class="fs"><div class="fs-n">${String(i+1).padStart(2,'0')}</div><div class="fs-l">${f.lbl}</div><div class="fs-v">${f.n}</div><div class="fs-bw"><div class="fs-b" style="width:${f.n/f.base*100}%"></div></div><div class="fs-p">${f.n>0?Math.round(f.n/f.base*100)+'%':'—'}</div></div>`).join('');
+}
+
+// MONEY
+function buildMoney(){
+  const v=['P07','P13','P14'];
+  document.getElementById('tb-money').innerHTML=`<thead><tr><th>Psicólogo</th><th>Membresía</th><th>Vence</th><th>Estado</th></tr></thead><tbody>${psicos.map(p=>{const vv=v.includes(p.id);return`<tr><td>${p.name}</td><td class="nm" style="color:var(--g)">$1,500</td><td class="nm" style="color:${vv?'var(--y)':'var(--dim)'}">Mar ${vv?Math.floor(Math.random()*5+25):Math.floor(Math.random()*14+5)}</td><td><span class="b ${vv?'w':'ok'}">${vv?'Por vencer':'Al día'}</span></td></tr>`;}).join('')}</tbody>`;
+}
+
+// COMUNIDAD
+function buildComunidad(){
+  document.getElementById('tb-comunidad').innerHTML=`<thead><tr><th>Psicólogo</th><th>Encuentros</th><th>Última participación</th><th>Mensajes</th><th>Temperatura</th></tr></thead><tbody>${psicos.map(p=>{const t=p.enc>=3?'ok':p.enc>=2?'w':'d';const tl=p.enc>=3?'🔥 Alta':p.enc>=2?'👍 Media':'❄ Fría';return`<tr><td>${p.name}</td><td class="nm" style="color:var(--b)">${p.enc}</td><td class="nm" style="color:var(--dim)">hace ${Math.floor(Math.random()*14+1)}d</td><td class="nm" style="color:var(--sub)">${Math.floor(Math.random()*20+3)}</td><td><span class="b ${t}">${tl}</span></td></tr>`;}).join('')}</tbody>`;
+}
+
+// ONBOARDING
+function buildOnboarding(){
+  const days=[3,7,14,21,30,7,14,3,21,30,7,14,3,7,14];
+  document.getElementById('tb-onboarding').innerHTML=`<thead><tr><th>Psicólogo</th><th>Día en sistema</th><th>Curso iniciado</th><th>1er paciente</th><th>Membresía</th><th>Progreso</th></tr></thead><tbody>${psicos.map((p,i)=>{const d=days[i];return`<tr><td>${p.name}</td><td class="nm" style="color:var(--b)">Día ${d}</td><td><span class="b ${d>2?'ok':'w'}">${d>2?'✓ Sí':'Pendiente'}</span></td><td><span class="b ${d>14?'ok':'w'}">${d>14?'✓ Recibió':'Pendiente'}</span></td><td><span class="b ok">Activa</span></td><td><div class="mb-w" style="width:80px"><div class="mb" style="width:${Math.min(d/30*100,100)}%"></div></div></td></tr>`;}).join('')}</tbody>`;
+}
+
+// CAL
+function buildCal(){
+  const ev={6:[{t:'Encuentro Clínico',c:''}],10:[{t:'Boletín semanal',c:'b'}],15:[{t:'Taller clínico',c:'p'}],20:[{t:'Encuentro #2',c:''}],31:[{t:'Cobro membresías',c:'y'}]};
+  let h='';
+  for(let i=0;i<5;i++)h+=`<div style="min-height:48px"></div>`;
+  for(let d=1;d<=31;d++){const evs=ev[d]||[];h+=`<div style="background:var(--s2);border:1px solid var(--border);border-radius:4px;padding:5px;min-height:48px;font-family:var(--mono);font-size:8px;color:var(--sub)"><div style="margin-bottom:3px">${d}</div>${evs.map(e=>`<div style="background:rgba(0,245,160,0.07);border-left:2px solid var(--${e.c||'g'});padding:2px 4px;border-radius:0 2px 2px 0;font-size:7px;color:var(--${e.c||'g'});margin-bottom:2px;">${e.t}</div>`).join('')}</div>`;}
+  document.getElementById('cal-grid').innerHTML=h;
+}
+
+// SCALE
+function buildScale(){
+  document.getElementById('scale-tbl').innerHTML=scalePoints.map(n=>{
+    const act=Math.round(n*2.5),ref=act*2;
+    const ingR=(act*2000).toLocaleString('es-MX',{style:'currency',currency:'MXN',maximumFractionDigits:0});
+    const ingM=(n*1500).toLocaleString('es-MX',{style:'currency',currency:'MXN',maximumFractionDigits:0});
+    const fase=fases[n]||'—';
+    const fc=n<=15?'var(--g)':n<=50?'var(--y)':n<=150?'var(--b)':'var(--p)';
+    return`<div class="sr ${n===15?'hl':''}"><span class="nm" style="color:${n===15?'var(--g)':'var(--text)'};font-weight:${n===15?700:400}">${n}</span><span class="nm" style="color:var(--g)">${act}</span><span class="nm" style="color:var(--sub)">${ref}</span><span class="nm" style="font-size:10px">${ingR}</span><span class="nm" style="color:var(--p);font-size:10px">${ingM}</span><span style="font-size:10px;color:${fc}">${fase}</span></div>`;
+  }).join('');
+}
+
+// SIMULATOR
+function simUpdate(){
+  const p=+document.getElementById('sp').value||15,r=+document.getElementById('sr').value||2.5,g=+document.getElementById('sg').value||50;
+  const act=Math.round(p*r),ref=Math.round(act/(1-g/100));
+  const ingR=(act*2000).toLocaleString('es-MX',{style:'currency',currency:'MXN',maximumFractionDigits:0});
+  const ingM=(p*1500).toLocaleString('es-MX',{style:'currency',currency:'MXN',maximumFractionDigits:0});
+  document.getElementById('sim-out').innerHTML=`<div class="k g" style="margin:0"><div class="klbl">Pac. Activos</div><div class="kval">${act}</div></div><div class="k b" style="margin:0"><div class="klbl">Pac. Referidos</div><div class="kval">${ref}</div></div><div class="k g" style="margin:0"><div class="klbl">Ing. Red/mes</div><div class="kval" style="font-size:16px">${ingR}</div></div><div class="k p" style="margin:0"><div class="klbl">Ing. MotusDAO</div><div class="kval" style="font-size:16px">${ingM}</div></div>`;
+}
+
+// INIT
+buildPsicos();buildAssign();buildScores();buildRecruit();buildFunnel();buildMoney();buildComunidad();buildOnboarding();buildCal();buildScale();simUpdate();
+</script>
+</body>
+</html>
